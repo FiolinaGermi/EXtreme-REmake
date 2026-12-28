@@ -1,11 +1,11 @@
 {
-  "version": "2026.12.27.1533",
+  "version": "2026.12.28.0814",
   "base": "Gamedata",
   "files": [
     {
-      "path": "db/weapon.db",
-      "md5": "b9f9b78e4837248c1d5a015091f04e74",
-      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXRE/new/main/Gamedata/db/weapon.db"
+      "path": "maps/compaign/Level_06.map",
+      "md5": "a9bf0cebc7d6397210f887a56df57567",
+      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXRE/new/main/Gamedata/maps/compaign/Level_06.map"
     },
     {
       "path": "maps/compaign/Level_11.map",
@@ -13,9 +13,9 @@
       "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXRE/new/main/Gamedata/maps/compaign/Level_11.map"
     },
     {
-      "path": "maps/compaign/Level_06.map",
-      "md5": "a9bf0cebc7d6397210f887a56df57567",
-      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXRE/new/main/Gamedata/maps/compaign/Level_06.map"
+      "path": "db/weapon.db",
+      "md5": "270bb894ac4b3280566c93a38c2faf64",
+      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXRE/new/main/Gamedata/db/weapon.db"
     }
   ]
 }
