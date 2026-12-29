@@ -1,11 +1,16 @@
 {
-  "version": "2026.12.28.0814",
+  "version": "2026.12.29.1605",
   "base": "Gamedata",
   "files": [
     {
       "path": "maps/compaign/Level_06.map",
       "md5": "a9bf0cebc7d6397210f887a56df57567",
       "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXRE/new/main/Gamedata/maps/compaign/Level_06.map"
+    },
+    {
+      "path": "maps/compaign/Level_14.map",
+      "md5": "d3e59330f0553e37b71ded80621a4199",
+      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXRE/new/main/Gamedata/maps/compaign/Level_14.map"
     },
     {
       "path": "maps/compaign/Level_11.map",
