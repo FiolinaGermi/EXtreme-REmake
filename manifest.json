@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.29.1605",
+  "version": "2026.12.31.0904",
   "base": "Gamedata",
   "files": [
     {
@@ -19,8 +19,13 @@
     },
     {
       "path": "db/weapon.db",
-      "md5": "270bb894ac4b3280566c93a38c2faf64",
+      "md5": "e1a12dab78588ede5994aa80a07df5b1",
       "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXRE/new/main/Gamedata/db/weapon.db"
+    },
+    {
+      "path": "db/ObjectsExtended.db",
+      "md5": "b25c0eee7949edfb7efbbace1e75fa9e",
+      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXRE/new/main/Gamedata/db/ObjectsExtended.db"
     }
   ]
 }
