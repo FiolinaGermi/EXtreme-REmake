@@ -1,7 +1,12 @@
 {
-  "version": "2026.12.31.0904",
+  "version": "2026.12.31.0905",
   "base": "Gamedata",
   "files": [
+    {
+      "path": "men/perk.men",
+      "md5": "35fdfa0b293594a1170d4784d021af5b",
+      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXRE/new/main/Gamedata/men/perk.men"
+    },
     {
       "path": "maps/compaign/Level_06.map",
       "md5": "a9bf0cebc7d6397210f887a56df57567",
