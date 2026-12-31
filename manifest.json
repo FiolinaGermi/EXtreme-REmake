@@ -1,7 +1,22 @@
 {
-  "version": "2026.12.31.0905",
+  "version": "2026.12.31.0906",
   "base": "Gamedata",
   "files": [
+    {
+      "path": "models/as2/jybl.vid",
+      "md5": "4f2f3b4eaf385a8a474e8238609a86eb",
+      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXRE/new/main/Gamedata/models/as2/jybl.vid"
+    },
+    {
+      "path": "models/as2/1",
+      "md5": "b026324c6904b2a9cb4b88d6d61c81d1",
+      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXRE/new/main/Gamedata/models/as2/1"
+    },
+    {
+      "path": "models/as2/qxzj.vid",
+      "md5": "2fd952017c93eb0d927a358a620a83a6",
+      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXRE/new/main/Gamedata/models/as2/qxzj.vid"
+    },
     {
       "path": "men/perk.men",
       "md5": "35fdfa0b293594a1170d4784d021af5b",
