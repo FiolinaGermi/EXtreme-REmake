@@ -1,0 +1,7015 @@
+#define COMMON_STATEBAR_H aaa
+
+#define ARMORHIDE_SCROLL -94
+
+//------------------------------------------------------------------------------------------
+#ifndef COMMON_RADAR_H
+	#include "gamedata\scripts\common\common_radar.lgc"
+#endif
+
+#ifndef HERO_H
+	#include "gamedata\scripts\hero.lgc"
+#endif
+
+#ifndef COMMON_LIGHT_H
+	#include "gamedata\scripts\common\common_light.lgc"
+#endif
+
+#ifndef CONST_SURVBONUS_H
+    #include "gamedata\scripts\const\const_survbonus.lgc"
+#endif
+
+#ifndef UTIL_INVULN_H
+    #include "gamedata\scripts\util\util_invuln.lgc"
+#endif
+
+
+//------------------------------------------------------------------------------------------
+int ScoresTextSprite = 0;
+int ScoresMoneySprite = 0;
+static int ArmorSprite=0;
+static int HPArmorBack=0;
+static int WeaponSprite=0;
+static int HeroHpSprite=0;
+static int ArmorHpSprite=0;
+static int CurExpSprite=0;
+
+static int HeroHpSprite_GoalDir=-2;
+static int ArmorHpSprite_GoalDir=-2;
+
+
+static int CurExpSprite_GoalDir=-2;
+//напомина? CurExpSprite_GoalDir == 256 - эт?флаг, для того, чтоб?полоск?"направ?лась" ?
+//меньшему GoalDir пр?по? увеличен? направления, ?не уменьшен?
+
+
+static int ExpAddText=0;
+static int ExpAddTextX=0;
+static int ExpAddSprite=0;
+static int ExpAddSpriteX=0;
+static int ExpAddSpriteDeltaX=0;
+static int ExpAddSpriteDeltaXGoal=0;
+static int ExpAddSpriteAnimTime=0;
+
+static int EquipItem1=0;
+static int EquipItem2=0;
+static int EquipItem3=0;
+static int EquipItem4=0;
+static int EquipItemText1=0;
+static int EquipItemText2=0;
+static int EquipItemText3=0;
+static int EquipItemText4=0;
+
+static int QuestItem1=0;
+static int QuestItem2=0;
+static int QuestItem3=0;
+static int QuestItem4=0;
+static int QuestItem1BckGrnd=0;
+static int QuestItem2BckGrnd=0;
+static int QuestItem3BckGrnd=0;
+static int QuestItem4BckGrnd=0;
+static int QuestItemText1=0;
+static int QuestItemText2=0;
+static int QuestItemText3=0;
+static int QuestItemText4=0;
+
+static int LifeSprite=0;
+
+static int WeaponIcon1=0;
+static int WeaponIcon2=0;
+static int WeaponIcon3=0;
+static int WeaponIcon4=0;
+static int WeaponIcon5=0;
+
+static int AmmoBarMain=0;
+static int AmmoBarReload=0;
+static int AmmoBar1=0;
+static int AmmoBar2=0;
+static int AmmoBar3=0;
+static int AmmoBar4=0;
+static int AmmoBar5=0;
+
+static int g_iScroll = 0;			//скроллирование текуще?HPArmorBack
+static int g_iOldWeaponVid = 0;		//изначальны?vid ?WeaponSprite
+static int g_sbPrevTime = 0;		//предыдущее время
+static int giEagleMenuGen = 0;		//游戏状态栏菜单层代数：每次 MenuLoad 后 +1，用于让临时字块重建
+static int giJntsHudShown = 0;		//技能/状态 HUD 当前是否显示（未显示时上方天赋行整体下移补位）
+static int g_iArmorHudSpdPct = 0;		//护甲工程 HUD：正=移速惩罚，负=移速增益
+static int g_iArmorHudBurstArmor = 0;	//护甲工程 HUD：1=当前穿的是爆裂护甲
+static int g_iArmorHudBurstReady = 0;	//护甲工程 HUD：0=等待 1=就绪 2=不可用
+static int g_iArmorHudRawPct = 0;		//护甲工程 HUD：原始护甲减速档位（0=无护甲/无减速，15/20/25=轻/中/重甲）
+
+//枪械专家 G 技能：按键防抖、时间戳、子弹时间状态（static 前置声明，DamageFormula 早期引用）
+//g_iGunFixUsed / gsGunFixLevel 定义在 common_defs，区域传送不重置
+static int g_iGunFixKeyDown = 0;
+static int g_iGunFixLastTime = 0;
+static int g_iGunSlowStart = 0;		//强化开始时刻，0 = 未激活
+static int g_iGunSlowApplied = 0;	//是否已对 VID 应用降速
+static int g_iGunSlowTick = 0;		//上次给新刷敌人补降速的时刻
+static int g_iGunSlowUnitCnt = 0;	//上一次实际降速的敌人数量
+static int g_iGunSlowGammaOrig = 0;	//子弹时间前的画面 gamma
+static int g_iGunSlowGrayGamma = 0;	//子弹时间开始时的灰暗 gamma
+static int g_iGunSlowResist = 0;	//子弹时间期间临时抗性：0=未激活，40=激活中
+static int g_iGunSlowGammaStart = 0;	//画面压暗的起始时刻
+
+//护甲归零恢复：护甲值闪烁 6 次后开始 3 分钟冷却，冷却结束修满
+#define ARMOR_REGEN_BLINK_TIMES		6		//护甲数值闪烁次数
+#define ARMOR_REGEN_BLINK_PERIOD	500		//每次闪烁间隔（毫秒）
+#define ARMOR_REGEN_COOLDOWN		300000	//归零时 300 秒恢复满
+#define ARMOR_REGEN_PARTIAL_DELAY	20000	//未归零时，耐久 20 秒无变化才开始恢复
+#define ARMOR_REGEN_PARTIAL_COOLDOWN	180000	//未归零时 180 秒恢复满
+#define ARMOR_REGEN_MIN_TIME		90000	//未归零时，恢复阶段的最低时长 90 秒（保底）
+#define ARMOR_REGEN_ZERO_DELAY		20000	//归零后的等待默认 20 秒（实际由护甲专家缩短）
+static int g_iArmorRegenPrevHp = -1;	//上一次读到的耐久
+static int g_iArmorRegenChangeTime = 0;//耐久最后一次变化的时刻
+static int g_iArmorRegenHpStart = 0;	//进入恢复/暂停时的耐久
+static int g_iArmorRegenElapsed = 0;	//已累计的恢复时间（毫秒）
+static int g_iArmorRegenTotal = 0;		//本次恢复总时长（毫秒）
+static int g_iArmorRegenArmor = 0;		//当前记录的护甲对象
+static int g_iArmorRegenState = 0;		//0 空闲 1 闪烁中 2 恢复中 3 暂停中
+static int g_iArmorRegenTime = 0;		//当前阶段的起始时刻
+static int g_iArmorRegenZero = 0;		//1 = 归零流程（20 秒等待 + 180 秒恢复）
+static int g_iArmorRegenHero = 0;		//护甲所属英雄，护甲专家的减时只对该英雄生效
+static int g_iArmorRegenDirty = 0;	//状态栏隐藏时也记录恢复产生的显示变化，重新显示后刷新一次
+
+static int TextHP = 0;
+static int TextARMOR = 0;
+static int TextAMMO = 0;
+static int TextDAMAGE = 0;
+static int TextEXP = 0;
+
+//variables for radar
+static bool RadarIsOn = true;
+
+static int RadarRingSprite = 0;
+static int RadarRingVid = 0;
+static int RadarRingX = 0;
+static int RadarRingY = 0;
+static int RadarRingZ = 0;
+static int RadarRingDir = 0;
+
+static int RadarBackSprite = 0;
+static int RadarBackVid = 0;
+static int RadarBackX = 0;
+static int RadarBackY = 0;
+static int RadarBackZ = 0;
+static int RadarBackDir = 0;
+
+static int FlashEnergyBar = 0;
+//
+static int HpBlinkTime = 0;
+
+//------------------------------------------------------------------------------------------
+//forward definitions
+ProcessRadar();
+RemoveAimReloadBar();
+DestroyAimArmorCoolBar();
+DestroyAimCoolBars();
+DestroyEagleHudText();
+DestroyJntsText();
+DestroyHjhfText();
+DestroyHxlqText();
+DestroyJybText();
+DestroyYbsText();
+DestroyJsrText();
+DestroyHjgcText();
+DestroySxtText();
+DestroyQxzText();
+
+
+//------------------------------------------------------------------------------------------
+RealShowExpAddSprite(bool bIfNeed = false)	//чтоб?тока для survive, ?то хз, ка?подействуе?
+{
+	if(!bIfNeed || ExpAddSpriteDeltaXGoal != 0 && ExpAddSpriteDeltaX != 0)
+	{
+		ExpAddSpriteDeltaXGoal = 0;
+		ExpAddSpriteAnimTime = GetTime();
+	}
+}
+
+
+//------------------------------------------------------------------------------------------
+//переместит?ExpAddSprite ?ExpAddText ?соответствии ?ExpAddSpriteDeltaX ?g_iScroll
+MoveExpAddSprite()
+{
+	if( ExpAddSprite )
+	{
+		int x = ExpAddSpriteX + ExpAddSpriteDeltaX + g_iScroll;
+		x = x - ToScreenX( 0 );
+		Action( ExpAddSprite, ACT_CHANGE_COOR, x, GetY( ExpAddSprite ), GetZ( ExpAddSprite ) );
+	}
+	if( ExpAddText )
+	{
+		int x = ExpAddTextX + ExpAddSpriteDeltaX + g_iScroll;
+		x = x - ToScreenX( 0 );
+		Action( ExpAddText, ACT_CHANGE_COOR, x, GetY( ExpAddText ), GetZ( ExpAddText ) );
+	}
+}
+
+
+//------------------------------------------------------------------------------------------
+ScrollHpArmor( int iScroll )
+{
+#ifdef Z_GUN_STAND
+	return;
+#endif
+
+	//LogToConsole( "ScrollHpArmor" + itoa( iScroll ) );
+	int x, y, z;
+
+	g_iScroll += iScroll;
+	//
+	if( ArmorSprite )
+	{
+		x = GetX( ArmorSprite ) + iScroll;
+		Action( ArmorSprite, ACT_CHANGE_COOR, x, GetY( ArmorSprite ), GetZ( ArmorSprite ) );
+	}
+	//
+	if( HPArmorBack )
+	{
+		x = GetX( HPArmorBack ) + iScroll;
+		Action( HPArmorBack, ACT_CHANGE_COOR, x, GetY( HPArmorBack ), GetZ( HPArmorBack ) );
+	}
+	//
+	if( TextARMOR )
+	{
+		x = GetX( TextARMOR ) + iScroll;
+		Action( TextARMOR, ACT_CHANGE_COOR, x, GetY( TextARMOR ), GetZ( TextARMOR ) );
+	}
+	//
+	if( TextHP )
+	{
+		x = GetX( TextHP ) + iScroll;
+		Action( TextHP, ACT_CHANGE_COOR, x, GetY( TextHP ), GetZ( TextHP ) );
+	}
+	//
+	if( HeroHpSprite )
+	{
+		x = GetX( HeroHpSprite ) + iScroll;
+		Action( HeroHpSprite, ACT_CHANGE_COOR, x, GetY( HeroHpSprite ), GetZ( HeroHpSprite ) );
+	}
+	//
+	if( ArmorHpSprite )
+	{
+		x = GetX( ArmorHpSprite ) + iScroll;
+		Action( ArmorHpSprite, ACT_CHANGE_COOR, x, GetY( ArmorHpSprite ), GetZ( ArmorHpSprite ) );
+	}
+	//
+	if( CurExpSprite )
+	{
+		x = GetX( CurExpSprite ) + iScroll;
+		Action( CurExpSprite, ACT_CHANGE_COOR, x, GetY( CurExpSprite ), GetZ( CurExpSprite ) );
+	}
+	//
+	MoveExpAddSprite();
+}
+
+
+//------------------------------------------------------------------------------------------
+DisableItemIfNeeded( int iSpriteId, int iInv )
+{
+	int disabled;
+	disabled = SendCommandA( -1, EXT_GETITEMDISABLED, iInv );
+	//
+	int gamma;
+	if( disabled )
+		gamma = GammaEncodeToDword( GMA_DSBLD_R, GMA_DSBLD_G, GMA_DSBLD_B );
+	else
+		gamma = GammaEncodeToDword( 0, 0, 0 );
+
+	Action( iSpriteId, ACT_SET_GAMMA, gamma );
+	return disabled;
+}
+
+
+//------------------------------------------------------------------------------------------
+RecalcItem( int iSpriteId, int iVidCommand, int iDirCommand, int iInv, int type = 0 )
+{
+	bool ret = true;
+	if( iSpriteId )
+	{
+		int dir, vid;
+		if( iVidCommand >= 0 )
+			vid = SendCommandA( -1, iVidCommand, iInv );
+		if( iDirCommand >= 0 )
+			dir = SendCommandA( -1, iDirCommand, iInv );
+		//
+		if(iSpriteId == WeaponSprite && Flagman(giCurArmy) )
+		{
+			int flVid = GetVid(Flagman(giCurArmy));
+			if(flVid == 3000 || flVid == 3010)	//машина ?пулемето??стац.пушк?
+			{	vid = 2234;	dir = SendCommand(EXT_GETABSDIR, vid, 5); }
+			else if(flVid == 3040)	// - робо?
+			{	vid = 2234;	dir = SendCommand(EXT_GETABSDIR, vid, 2); }
+			else if(flVid == 1200)	// - танк
+			{	vid = 2234;	dir = SendCommand(EXT_GETABSDIR, vid, 1); }
+			else if(flVid == 1203)	// - танк
+			{	vid = 2234;	dir = SendCommand(EXT_GETABSDIR, vid, 1); }
+			else if(flVid == 3630)	// - танк
+			{	vid = 2234;	dir = SendCommand(EXT_GETABSDIR, vid, 4); }
+			else if(flVid == 3100)	// - танк
+			{	vid = 2234;	dir = SendCommand(EXT_GETABSDIR, vid, 5); }
+		}
+		//
+	    if( type == 0 )
+	    {
+			if( vid >= 0 )
+			{
+				Action( iSpriteId, ACT_CHANGE_VID, vid );
+				Action( iSpriteId, ACT_CHANGE_DIRECTION, dir );
+				Action( iSpriteId, ACT_SET_INVISIBLE, 0 );
+				ret = false;
+			}
+			else
+				Action( iSpriteId, ACT_SET_INVISIBLE, 1 );
+		}
+		else
+		{
+			if( vid >= 0 )
+			{
+				if( type == iInv )	//selected weapon
+					Action( iSpriteId, ACT_CHANGE_ANIMATION, ANI_MENUSTANDUP );
+				else
+					Action( iSpriteId, ACT_CHANGE_ANIMATION, ANI_MENUSTAND );
+			}
+			else
+				Action( iSpriteId, ACT_CHANGE_ANIMATION, ANI_MENUDISABLE );
+		}
+
+		if( g_iCharScrCurType != CS_CHARSELECT )
+			DisableItemIfNeeded( iSpriteId, iInv );
+	}
+	return ret;
+}
+
+
+//------------------------------------------------------------------------------------------
+SetAmmoBar( int iSprite, int iAmmoPercent, int MaxDir = 240, int MinDir = 4 )	//MaxDir = HACK
+{
+	int dir = 0;
+	if( iSprite )
+	{
+		int iVid = GetVid(iSprite);
+		if( iAmmoPercent < 0 )
+			Action( iSprite, ACT_SET_INVISIBLE, 1 );
+		else
+		{
+			if(iVid != 733)	//zm080424 - 733-ий сделаю по-нормальном? ?остальны?оставл?ка?было
+			{
+				dir = iAmmoPercent * 255 / RPG_BASE_HP;
+				if( iAmmoPercent > 0 && dir == 0 )
+					dir = 1;
+				if( dir > MaxDir )								//HACK
+					dir = MaxDir;
+				if( dir != 0 && dir < MinDir )					//HACK
+					dir = MinDir;
+			}
+			else
+			{
+   				dir = (GetVidData(iVid, VID_NO_DIR)-1) * iAmmoPercent / 1000;
+   				if(dir == 0 && iAmmoPercent > 0)
+   					dir = 1;
+				dir = Call_ii(EXT_GETABSDIR, iVid, dir);
+			}
+			//
+			Action( iSprite, ACT_CHANGE_DIRECTION, dir );
+			Action( iSprite, ACT_SET_INVISIBLE, 0 );
+			//if( AmmoBar5 == iSprite )
+			//	LogToConsole("ssss - " + itoa(dir) );
+		}
+	}
+
+	return iAmmoPercent;
+}
+
+
+//------------------------------------------------------------------------------------------
+SetTextToItem( int iItemText, int iNum )
+{
+	string text = "";
+	if(iItemText == EquipItemText3)
+	{
+		int id = SendCommandA(-1, EXT_GetCurDroneId);
+		int hp = SendCommand(EXT_GETSKILL, id, RPGEQUIP_DroneHp);
+		int maxhp = SendCommand(EXT_GETSKILL, id, RPGEQUIP_DroneMaxHp);
+		int val = 0;
+		//
+		if(maxhp != 0)
+			val = (hp * 100 + maxhp - 1) / maxhp;
+		else
+		if(id != 0)
+			val = 100;
+		//
+		if(val != 0 )
+			text=itoa( val ) + "%";
+	}
+	else
+	{
+		bool bMedKits = (iItemText == EquipItemText4);
+		//
+	    text=itoa( SendCommandA( -1, EXT_GETITEMNUM, iNum, bMedKits ) );
+	    if(text=="0")text = "";
+    	if(text=="1" && !bMedKits )text = "";
+	}
+	//
+	Action( iItemText, ACT_SET_TEXT, &text );
+}
+
+
+//------------------------------------------------------------------------------------------
+AssignSpriteDir( int sprite, int dir )
+{
+	if( dir < 0 )		//на всяки?случай
+		dir = 0;
+	if( dir > 250 )		//traditional hack
+		dir = 250;
+	Action( sprite, ACT_CHANGE_DIRECTION, dir );
+}
+
+
+//------------------------------------------------------------------------------------------
+//if dir < 0 - then hide sprite
+AssignHeroHpSpriteDir( int dir )
+{
+	//Log2( "AssignHeroHpSpriteDir " + itoa( dir ) );
+	if( dir < 0 )
+		Action( HeroHpSprite, ACT_SET_INVISIBLE, 1 );
+	else
+	{
+		if( dir > 250 )		//traditional hack
+			dir = 250;
+		Action( HeroHpSprite, ACT_CHANGE_DIRECTION, dir );
+		Action( HeroHpSprite, ACT_SET_INVISIBLE, 0 );
+	}
+}
+
+
+//------------------------------------------------------------------------------------------
+static int PrevArmorDir = -2;
+
+//------------------------------------------------------------------------------------------
+//护甲耐久归零后防御减半：按“防御减半”折算成英雄受伤系数
+static bool BrokenArmorDefence = false;
+static int BreakShieldArmor = 0;	//耐久归零护罩：记录当前护甲对象
+static int BreakShieldHp = -1;		//当前护甲上一帧耐久
+
+GetDifficultyDamCoeff()
+{
+	int diff = GetValI( "Difficulty", 1 );
+	if( diff == 0 )
+		return 80;
+	if( diff == 2 )
+		return 200;
+	if( diff == 3 )
+		return 400;
+	if( diff == 4 )
+		return 700;
+	return 100;
+}
+
+UpdateBrokenArmorDefence( int armor, int armorHp )
+{
+	int baseCoeff = GetDifficultyDamCoeff();
+	//
+	//任意护甲耐久从有到 0 的瞬间，给予 2 秒无敌护罩
+	if( armor != BreakShieldArmor )
+	{
+		BreakShieldArmor = armor;
+		BreakShieldHp = armorHp;
+	}
+	else
+	{
+		//护甲工程 50 点后：耐久归零瞬间给 2 秒无敌
+		if( armor && BreakShieldHp > 0 && armorHp <= 0
+		 && SendCommand( EXT_GETSKILL, CurHeroID, RPGHERO_PERK_DARKVISION ) >= 50 )
+			AddInvulnNet( giCurArmy, 2000 );
+		BreakShieldHp = armorHp;
+	}
+	//
+	int coeff = baseCoeff;
+	if( armor && armorHp <= 0 )
+	{
+		int def = SendCommand( EXT_GETSKILL, armor, RPGARMOR_DEFENCE );
+		if( def < 0 )
+			def = 0;
+		if( def > 95 )
+			def = 95;
+		int item = SendCommandA( giCurArmy, EXT_GETITEMID, INV_ARMOR );
+		if( item && ( item == SendCommandC( EXT_GetIdByName, "Armor_bayonet2_v2" )
+		           || item == SendCommandC( EXT_GetIdByName, "Armor_rejector_v4" ) || item == SendCommandC( EXT_GetIdByName, "Armor_rejector_v5" ) )
+		 && SendCommand( EXT_GETSKILL, CurHeroID, RPGHERO_PERK_DARKVISION ) > 0 )	//护甲工程专属
+		{
+			//三件爆裂护甲碎甲后损失比例各不相同（爆裂伤害越高→碎甲后越硬）：
+			// bayonet2_v2：损失 65%（保留 35%）→ def=95 碎甲后 keptDef=33，1000伤害扣血 670
+			// rejector_v4：损失 55%（保留 45%）→ def=95 碎甲后 keptDef=43，1000伤害扣血 570
+			// rejector_v5：损失 44%（保留 56%）→ def=95 碎甲后 keptDef=53，1000伤害扣血 470
+			int keptDef;
+			if( item == SendCommandC( EXT_GetIdByName, "Armor_bayonet2_v2" ) )
+				keptDef = def * 35 / 100;
+			else if( item == SendCommandC( EXT_GetIdByName, "Armor_rejector_v4" ) )
+				keptDef = def * 45 / 100;
+			else
+				keptDef = def * 56 / 100;	// rejector_v5
+			coeff = baseCoeff * ( 100 - keptDef ) / ( 100 - def );
+		}
+		else
+		{
+			//普通护甲：防御 D 减半后的受伤倍率 = 50*(200-D)/(100-D)，再叠加难度系数
+			coeff = baseCoeff * 50 * ( 200 - def ) / ( 100 * ( 100 - def ) );
+		}
+		BrokenArmorDefence = true;
+	}
+	else
+		BrokenArmorDefence = false;
+	//嗜血屠夫抗性：每 5 点 +1%，最多 40%
+	int resist = SendCommand( EXT_GETSKILL, CurHeroID, RPGHERO_PERK_VAMPIRE ) / 5;
+	if( resist > 40 )
+		resist = 40;
+	//枪械专家子弹时间临时抗性：激活时 +40%
+	resist += g_iGunSlowResist;
+	if( resist > 50 )
+		resist = 50;
+	if( resist > 0 )
+		coeff = coeff * ( 100 - resist ) / 100;
+	if( coeff != giHeroDamCoeffApplied )
+		AssignHeroDamCoeff( coeff );
+}
+
+//------------------------------------------------------------------------------------------
+RecalcArmorAndHp()
+{
+	//Log2("RecalcArmorAndHp");
+	//set armor	
+	int dir = SendCommandA( -1, EXT_GETARMORDIR );
+	//don't show armor, if hero uses stationary weapons or cars
+	if( !IsCharacter( Flagman(giCurArmy) ) /*&& !IsCar( Flagman(giCurArmy) )*/ )
+		dir = -1;		//пряче?
+	if( PrevArmorDir == -2 || PrevArmorDir != dir )
+	{
+		if( dir >= 0 )
+		{
+			if( ArmorSprite )
+				Action( ArmorSprite, ACT_CHANGE_DIRECTION, dir );
+			if( g_iScroll != 0 )
+				ScrollHpArmor( -g_iScroll );
+		}
+		else
+			ScrollHpArmor( ARMORHIDE_SCROLL );
+		PrevArmorDir = dir;
+	}
+	//
+	bool ArmorDisabled = false;
+	if( ArmorSprite )
+		ArmorDisabled = DisableItemIfNeeded( ArmorSprite, INV_ARMOR );
+
+	//set texts
+	int WeaponClass, Inv;
+	WeaponClass = SendCommand( EXT_GETSKILL, CurWeapon[giCurArmy], RPGWEAPON_CLASSS );
+	Inv = -1;
+	if( WeaponClass == 0 )
+		Inv = INV_WEAPON_HAND;
+	if( WeaponClass == 1 )
+		Inv = INV_WEAPON_1;
+	if( WeaponClass == 2 )
+		Inv = INV_WEAPON_2;
+	if( WeaponClass == 3 )
+		Inv = INV_WEAPON_3;
+	if( WeaponClass == 4 )
+		Inv = INV_WEAPON_4;
+	if( WeaponClass == 5 )
+		Inv = INV_WEAPON_5;
+
+	//
+	RecalcItem( WeaponSprite, EXT_GETITEMVID, EXT_GETITEMDIR, Inv );
+
+	RecalcItem( WeaponIcon1,  EXT_GETITEMVID,   EXT_GETITEMDIR,   INV_WEAPON_1, Inv );
+	RecalcItem( WeaponIcon2,  EXT_GETITEMVID,   EXT_GETITEMDIR,   INV_WEAPON_2, Inv );
+	RecalcItem( WeaponIcon3,  EXT_GETITEMVID,   EXT_GETITEMDIR,   INV_WEAPON_3, Inv );
+	RecalcItem( WeaponIcon4,  EXT_GETITEMVID,   EXT_GETITEMDIR,   INV_WEAPON_4, Inv );
+	RecalcItem( WeaponIcon5,  EXT_GETITEMVID,   EXT_GETITEMDIR,   INV_WEAPON_5, Inv );
+
+	RecalcItem( EquipItem1,  EXT_GETITEMVID,   EXT_GETITEMDIR,   INV_ITEM_3 );
+	RecalcItem( EquipItem2,  EXT_GETITEMVID,   EXT_GETITEMDIR,   INV_ITEM_4 );
+	RecalcItem( EquipItem3,  EXT_GETITEMVID,   EXT_GETITEMDIR,   INV_ITEM_5 );
+	RecalcItem( EquipItem4,  EXT_GETITEMVID,   EXT_GETITEMDIR,   INV_ITEM_6 );
+	//
+	bool buff1, buff2, buff3, buff4;
+	buff1 = RecalcItem( QuestItem1,  EXT_GETITEMVID,   EXT_GETITEMDIR,   INV_OBJECTS1 );
+	buff2 = RecalcItem( QuestItem2,  EXT_GETITEMVID,   EXT_GETITEMDIR,   INV_OBJECTS2 );
+	buff3 = RecalcItem( QuestItem3,  EXT_GETITEMVID,   EXT_GETITEMDIR,   INV_OBJECTS3 );
+	buff4 = RecalcItem( QuestItem4,  EXT_GETITEMVID,   EXT_GETITEMDIR,   INV_OBJECTS4 );
+	//
+	if(QuestItem1BckGrnd) Action( QuestItem1BckGrnd, ACT_SET_INVISIBLE, buff1 );
+	if(QuestItem2BckGrnd) Action( QuestItem2BckGrnd, ACT_SET_INVISIBLE, buff2 );
+	if(QuestItem3BckGrnd) Action( QuestItem3BckGrnd, ACT_SET_INVISIBLE, buff3 );
+	if(QuestItem4BckGrnd) Action( QuestItem4BckGrnd, ACT_SET_INVISIBLE, buff4 );
+	//
+	if(LifeSprite)
+		ControlLives(LifeSprite);
+	
+	//
+	if( HeroHpSprite )
+	{
+		int hp = 0;
+		if( IsCharacter( Flagman(giCurArmy) ) /*|| IsCar( Flagman(giCurArmy) )*/ )
+			hp = SendCommand( EXT_GETSKILL, CurHeroID, RPGHERO_HPPERCENT );	//0%-1000%
+		else
+		{
+			int MaxHp = GetVidData( GetVid(Flagman(giCurArmy) ), VID_MAXHP );
+			if(SendCommand(EXT_GETSURVIVEMODE) && GetVid(Flagman(giCurArmy)) == SURVIVE_JEEP_VID)
+			{
+				MaxHp = SURVIVE_JEEP_HP;
+			}
+			#ifdef Z_GUN_STAND
+				MaxHp = GetVidData( GetVid(Flagman(giCurArmy) ), VID_MAXHP0 );
+			#endif
+
+			if(MaxHp)
+			{
+				hp = Action( Flagman(giCurArmy), ACT_GET_HP );
+				if(hp > MaxHp)
+					hp = MaxHp;
+				int hpbuf = hp * 1000 / MaxHp;
+				//
+				//Log2("sb1 -- " + itoa(hp) + " -- " + itoa(MaxHp) + " -- " + itoa(hpbuf));
+				//
+				hp = hpbuf;
+			}
+		}
+		//
+		int dirbuf = 255 - hp * 255 / 1000;
+		if( hp <= 0 )
+			dirbuf = -1;
+		if( dirbuf > 250 )		//traditional hack
+			dirbuf = 250;
+		//
+		//first assign after statebar show
+		if( HeroHpSprite_GoalDir == -2 )
+			AssignHeroHpSpriteDir( dirbuf );
+		HeroHpSprite_GoalDir = dirbuf;
+	}
+	//
+	int armor = SendCommandA( -1, EXT_GETARMORID );
+	int iArmorHp = SendCommand( EXT_GETSKILL, armor, RPGARMOR_HP );
+	iArmorHp = ( iArmorHp + 999 ) / 1000;
+	//
+	if( ArmorHpSprite )
+	{
+		int dirbuf = 255 - iArmorHp * 255 / 100;
+		if( ArmorDisabled )
+			dirbuf = 255;
+		if( dirbuf > 250 )		//traditional hack
+			dirbuf = 250;
+		//
+		//first assign after statebar show
+		if( ArmorHpSprite_GoalDir == -2 )
+			AssignSpriteDir( ArmorHpSprite, dirbuf );
+		ArmorHpSprite_GoalDir = dirbuf;
+	}
+	//
+	if( CurExpSprite && !IsPaused())
+	{
+		//
+		int buf1 = 0;
+		int buf2 = 0;
+		int buf3 = 1;
+		if( !SendCommand(EXT_GETSURVIVEMODE) )
+		{
+			buf1 = GetSkillValue( CurHeroID, RPGHERO_LEVEL );
+			buf1 = GetExpToGetLevel( buf1 );
+			buf2 = GetSkillValue( CurHeroID, RPGHERO_EXP );
+			buf3 = GetSkillValue( CurHeroID, RPGHERO_NEXTLEVELEXP );
+		}
+		else
+		{
+			buf1 = 0;
+			#ifdef Z_SURVIVE
+				buf2 = Surv_GetCurPerTime();
+				buf3 = Surv_GetCurPerLength();
+			#endif
+		}
+		//
+		//
+		int dirbuf = 0;
+		if(CurExpSprite)
+		{
+			int dirmax = (GetVidData(GetVid(CurExpSprite), VID_NO_DIR)-1);
+			if(gbFantomPeriod)
+				dirbuf = dirmax;
+			else
+			{
+				dirbuf = dirmax * ( buf2 - buf1 ) / ( buf3 - buf1 );
+				if(dirbuf > dirmax)
+					dirbuf = dirmax;
+				if(dirbuf < 0)
+					dirbuf = 0;
+			}
+			dirbuf = Call_ii(EXT_GETABSDIR, GetVid(CurExpSprite), dirbuf);
+		}
+		//
+		//first assign after statebar show
+		if( CurExpSprite_GoalDir == -2 )
+			Action(CurExpSprite, ACT_CHANGE_DIRECTION, dirbuf);
+		if( CurExpSprite_GoalDir != 256 )
+			CurExpSprite_GoalDir = dirbuf;
+	}
+
+	//
+	SetAmmoBar( AmmoBar1, SendCommand( EXT_GETSKILL, CurHeroID, RPGHERO_GETAMMO1DIR ) );
+	SetAmmoBar( AmmoBar2, SendCommand( EXT_GETSKILL, CurHeroID, RPGHERO_GETAMMO2DIR ) );
+	SetAmmoBar( AmmoBar3, SendCommand( EXT_GETSKILL, CurHeroID, RPGHERO_GETAMMO3DIR ) );
+	SetAmmoBar( AmmoBar4, SendCommand( EXT_GETSKILL, CurHeroID, RPGHERO_GETAMMO4DIR ) );
+	SetAmmoBar( AmmoBar5, SendCommand( EXT_GETSKILL, CurHeroID, RPGHERO_GETAMMO5DIR ) );
+
+	SetAmmoBar( AmmoBarMain, SendCommandA( -1, EXT_GETCURAMMOBARDIR, 0 ) );
+
+	//set texts
+    string text;
+	//
+	int hp = 0;
+	if( IsCharacter( Flagman(giCurArmy) ) /*|| IsCar( Flagman(giCurArmy) )*/ )
+		hp = SendCommand( EXT_GETSKILL, CurHeroID, RPGHERO__HP );
+	else
+		hp = Action( Flagman(giCurArmy), ACT_GET_HP );
+
+	text = itoa( hp );
+	Action( TextHP, ACT_SET_TEXT, &text );
+	//
+	text = itoa( iArmorHp ) + "%";
+	Action( TextARMOR, ACT_SET_TEXT, &text );
+	//
+	text = itoa( SendCommand( EXT_GETSKILL, CurHeroID, RPGHERO_CURAMMOCNT ) );
+	if( text == "999999")
+		text = "";
+	//
+	bool bDontShowWpnPrm = false;
+	int fvid = GetVid(Flagman(giCurArmy));
+	if(Flagman(giCurArmy))
+	{
+		if(fvid==3000 || fvid==3010 || fvid==3040 || fvid==1200 || fvid==1203 ||fvid==3630 || fvid==3100)
+			bDontShowWpnPrm = true;
+	}
+	if(GetSurvStandFirm(giCurLevSurv))	//*zm2006Mar27
+		bDontShowWpnPrm = true;
+	if(bDontShowWpnPrm)
+		text = GetString( "menu", "SurviveUnlimitedAmmo" ); //""; // romalu86 добави?ссылку на strings.ini
+	Action( TextAMMO, ACT_SET_TEXT, &text );
+	//
+	if(bDontShowWpnPrm)
+	{
+		text = "";
+		int BulletVid = 0;
+		if(fvid==3000)
+			BulletVid = 3006;
+		if(fvid==3010)
+			BulletVid = 3006;
+		if(fvid==3100)
+			BulletVid = 3006;
+		if(fvid==3040)
+			BulletVid = 3047;
+		if(fvid==1200)
+			BulletVid = 1406;
+		if(fvid==1203)
+			BulletVid = 1406;
+		if(fvid==3630)
+			BulletVid = 2998;
+		//
+		if( BulletVid && GetVidData(BulletVid, VID_EXIST) )
+		{
+			text = itoa(GetVidData(BulletVid, VID_DAMAGE_MIN)) + "-" + itoa(GetVidData(BulletVid, VID_DAMAGE_MAX));
+		}
+	}
+	else
+	{
+		//理财高手 + 枪械大师武器伤害加成，同步反映到伤害显示上
+		int iDamMin = SendCommand( EXT_GETSKILL, CurWeapon[ giCurArmy ], RPGWEAPON_DAMAGEMIN );
+		int iDamMax = SendCommand( EXT_GETSKILL, CurWeapon[ giCurArmy ], RPGWEAPON_DAMAGEMAX );
+		//枪械大师/理财高手的伤害加成已计入武器技能值，这里不再重复计算
+		text = itoa( iDamMin ) + "-" + itoa( iDamMax );
+	}
+	Action( TextDAMAGE, ACT_SET_TEXT, &text );
+	//
+	text = itoa( SendCommand( EXT_GETSKILL, CurHeroID, RPGHERO_EXP ) ) + "/"
+		 + itoa( SendCommand( EXT_GETSKILL, CurHeroID, RPGHERO_NEXTLEVELEXP ) );
+	Action( TextEXP, ACT_SET_TEXT, &text );
+
+	
+	SetTextToItem( EquipItemText1, INV_ITEM_3 );
+	SetTextToItem( EquipItemText2, INV_ITEM_4 );
+	SetTextToItem( EquipItemText3, INV_ITEM_5 );
+	SetTextToItem( EquipItemText4, INV_ITEM_6 );
+	SetTextToItem( QuestItemText1, INV_OBJECTS1 );
+	SetTextToItem( QuestItemText2, INV_OBJECTS2 );
+	SetTextToItem( QuestItemText3, INV_OBJECTS3 );
+	SetTextToItem( QuestItemText4, INV_OBJECTS4 );
+
+	//
+	ProcessRadar();
+}
+
+
+//------------------------------------------------------------------------------------------
+RecalcFlashEnergyBar()
+{
+	if( FlashEnergyBar )
+	{
+		bool bHaveFlash = SpotLight[giCurArmy] || RayLight[giCurArmy];
+		//
+		if( !bHaveFlash )
+			Action( FlashEnergyBar, ACT_SET_INVISIBLE, 1 );
+		else
+		{
+			Action( FlashEnergyBar, ACT_SET_INVISIBLE, 0 );
+			if( CurFlashEnergy[giCurArmy] )
+			{
+				int dirr = 255 - CurFlashEnergy[giCurArmy] * 255 / 100000;
+				if( dirr > 251 )		//traditional hack
+					dirr = 251;
+				Action( FlashEnergyBar, ACT_CHANGE_DIRECTION, dirr );
+			}
+		}
+	}
+}
+
+
+//------------------------------------------------------------------------------------------
+//удалит?ил?создат?спрайт?радара
+ProcessRadar()
+{
+	int HasRadar;
+	HasRadar = SendCommandA( -1, EXT_IFHASITEM, ITM_RADAR ) && RadarIsOn;
+
+	//*zm2006Aug01 - затычк?- чтоб?именно посл?статистики ?карьер?не промаргива?рада?
+	if(HasRadar && IsSurvWin())
+		HasRadar = false;
+
+	//
+	if( HasRadar && !RadarBackSprite )
+	{
+		RadarBackSprite = CreateSprite( RadarBackVid, RadarBackX, RadarBackY + RadarBackZ,
+												 RadarBackZ, RadarBackDir );
+		RadarRingSprite = CreateSprite( RadarRingVid, RadarRingX, RadarRingY + RadarRingZ,
+												 RadarRingZ, RadarRingDir );
+	}
+
+	if( !HasRadar && RadarBackSprite )
+	{
+		Destroy( RadarBackSprite );
+		RadarBackSprite = 0;
+	}
+
+	if( !HasRadar && RadarRingSprite )
+	{
+		Destroy( RadarRingSprite );
+		Genocide( RADAR_POINT_VID );
+		RadarRingSprite = 0;
+	}
+
+}
+
+
+//------------------------------------------------------------------------------------------
+//приводит меню ?первоначальное сост?ни? инач?не буде?работать MenuRelease
+MakeInitialMenuState()
+{
+	//LogToConsole("Make initial state of statebar");
+	ScrollHpArmor( -g_iScroll );
+	if( WeaponSprite )
+		Action( WeaponSprite, ACT_CHANGE_VID, g_iOldWeaponVid );
+	ExpAddSpriteDeltaX = 0;
+	MoveExpAddSprite();
+	//
+	PrevArmorDir = -2;
+	HeroHpSprite_GoalDir = -2;
+	ArmorHpSprite_GoalDir = -2;
+	CurExpSprite_GoalDir = -2;
+}
+
+
+//------------------------------------------------------------------------------------------
+GetCurGBName(bool bFirst)
+{
+#ifdef Z_GUN_STAND
+	return "gamedata\\men\\gamebar_gun1024.men";
+#endif
+
+// Затычк?для сурвай?мода.
+#ifdef Z_SURVIVE_MOD
+	return "gamedata\\men\\gamebar1024_survive.men";
+#endif
+
+	return "gamedata\\men\\gamebar1024.men"; //AUTO HUD FIX!!!
+}
+
+//------------------------------------------------------------------------------------------
+CreateStateBar()
+{
+	int i,menu;
+	string text;
+
+	g_bQuestsMustRedraw = true;
+	//
+	if( !StateBar )
+	{
+		MakeInitialMenuState();
+		MenuRelease(GetCurGBName(true), 1024);
+	#ifdef NET_GAME_RUN
+		MenuRelease(GetCurGBName(false), 1024);
+	#endif
+		Genocide( RADAR_POINT_VID );
+//        Destroy(ScoresTextSprite);ScoresTextSprite = 0;
+	}
+
+	if( StateBar )
+	{
+		//LogToConsole("Searching sprites on statebar");
+
+		MenuLoad(GetCurGBName(true), 1024);
+		giEagleMenuGen++;
+		//
+    #ifndef Z_SURVIVE
+    	Destroy(MenuFindNamed("Surv_Scores_Bar"));
+		Destroy(MenuFindNamed("SurvScores"));
+		Destroy(MenuFindNamed("Surv_Txt"));
+		Destroy(MenuFindNamed("MOD_MONEY"));
+	#endif
+    #ifdef NET_GAME_RUN
+    	Destroy(MenuFindNamed("Surv_Scores_Bar"));
+		Destroy(MenuFindNamed("SurvScores"));
+		Destroy(MenuFindNamed("Surv_Txt"));
+    	MenuLoad(GetCurGBName(false), 1024);
+	#endif
+		//
+		ArmorSprite = MenuFind( 1625, 5, 0, 0 );//armor
+		HPArmorBack = MenuFind( 730 , 999999 );	//hp and armor background
+
+		WeaponSprite = MenuFind( 1601 , 3, 0, ScreenY() );	//weapon
+		HeroHpSprite = MenuFind( 736, 0, 0, ScreenY() );	//health
+		ArmorHpSprite = MenuFind( 2215, 0 );				//armor hp
+		//
+		CurExpSprite = MenuFind( 2216, 999999 );
+		ExpAddSprite = MenuFind( 2217, 999999 );			//exp add info
+		ExpAddText = MenuFindNamed("GB_Level_UP");//MenuFind( 13, 0 );						//exp add text
+		if( ExpAddSprite )
+			ExpAddSpriteX = ToScreenX( GetX( ExpAddSprite ) );
+		if( ExpAddText )
+		{
+			ExpAddTextX = ToScreenX( GetX( ExpAddText ) );
+			//
+			string HotKeyStr = SendCommand( EXT_GETHOTKEY, IA_SHOW_INVENTORY, 2 );
+			if( HotKeyStr == "" ) HotKeyStr = SendCommand( EXT_GETHOTKEY, IA_SHOW_INVENTORY, 1 );
+			if( HotKeyStr == "" ) HotKeyStr = SendCommand( EXT_GETHOTKEY, IA_SHOW_INVENTORY, 0 );
+			//
+			text = GetString( "menu", "NewLevelPart1" );
+			if( HotKeyStr != "" )
+			{
+				text += GetString( "menu", "NewLevelPart2" ) + " <Font=03/>";
+				text += HotKeyStr + "<Font="+itoa(GetVid(ExpAddText))+"/>";
+			}
+			Action( ExpAddText, ACT_SET_TEXT, &text );
+		}
+		ExpAddSpriteDeltaX = MIN_EXPADD_DELTA_X;
+		MoveExpAddSprite();
+		//
+		if( WeaponSprite )
+			g_iOldWeaponVid = GetVid( WeaponSprite );
+
+		WeaponIcon1    = MenuFind( 732 , 0, 0, ScreenY() );		//weapon icon 1
+		WeaponIcon2    = MenuFind( 732 , 1, 0, ScreenY() );		//weapon icon 2
+		WeaponIcon3    = MenuFind( 732 , 2, 0, ScreenY() );		//weapon icon 3
+		WeaponIcon4    = MenuFind( 732 , 3, 0, ScreenY() );		//weapon icon 4
+		WeaponIcon5    = MenuFind( 732 , 4, 0, ScreenY() );		//weapon icon 5
+
+		EquipItem1 = MenuFind( 1621 , 0, ScreenX(), 0 );	//equip1
+		EquipItem2 = MenuFind( 1621 , 4, ScreenX(), 0 );	//equip2
+		EquipItem3 = MenuFind( 1621 , 8, ScreenX(), 0 );	//equip3
+		EquipItem4 = MenuFind( 1621 , 11, ScreenX(), 0 );	//equip4
+		//EquipItemText1 = MenuFind( 3, 1, ScreenX(), 0 );
+		//EquipItemText2 = MenuFind( 3, 2, ScreenX(), 0 );
+		EquipItemText3 = MenuFindNamed("DRONE_HP");
+		EquipItemText4 = MenuFindNamed("MED_NUM");
+
+		QuestItem1 = MenuFind( 1637, 0, 0, 0 );	//quest item 1
+		QuestItem2 = MenuFind( 1637, 1, 0, 0 );	//quest item 2
+		QuestItem3 = MenuFind( 1637, 2, 0, 0 );	//quest item 3
+		QuestItem4 = MenuFind( 1637, 3, 0, 0 );	//quest item 4
+		QuestItemText1 = MenuFind( 8, 10, 0, 0 );
+		QuestItemText2 = MenuFind( 8, 11, 0, 0 );
+		QuestItemText3 = MenuFind( 8, 12, 0, 0 );
+		QuestItemText4 = MenuFind( 8, 13, 0, 0 );
+		QuestItem1BckGrnd = MenuFindNamed( "GB_QItem1" );
+		QuestItem2BckGrnd = MenuFindNamed( "GB_QItem2" );
+		QuestItem3BckGrnd = MenuFindNamed( "GB_QItem3" );
+		QuestItem4BckGrnd = MenuFindNamed( "GB_QItem4" );
+		LifeSprite = MenuFind( 2223 , 999999 );
+		//
+
+		AmmoBarMain = MenuFind( 734 , 999999 );		//ammo bar main
+		AmmoBarReload = MenuFind( 735 , 999999 );	//ammo bar main
+		AmmoBar1    = MenuFind( 733 , 1 );			//ammo bar 1
+		AmmoBar2    = MenuFind( 733 , 2 );			//ammo bar 2
+		AmmoBar3    = MenuFind( 733 , 3 );			//ammo bar 3
+		AmmoBar4    = MenuFind( 733 , 4 );			//ammo bar 4
+		AmmoBar5    = MenuFind( 733 , 5 );			//ammo bar 5
+
+		TextHP    	= MenuFind( 4 , 20 );			//hp text
+		TextARMOR   = MenuFind( 3 , 21 );			//armor text
+		TextAMMO    = MenuFind( 3 , 22 );			//ammo text
+		TextDAMAGE  = MenuFind( 3 , 23 );			//damage text
+		TextEXP     = MenuFind( 3 , 24 );			//exp text
+
+		RadarIsOn = true;
+
+		RadarRingSprite = MenuFind( 1350 );
+		RadarRingVid = GetVid( RadarRingSprite );
+		RadarRingX = ToScreenX( GetX( RadarRingSprite ) );
+		RadarRingY = GetY( RadarRingSprite );
+		RadarRingZ = GetZ( RadarRingSprite );
+		RadarRingY = ToScreenY( RadarRingY, RadarRingZ );
+		RadarRingDir = GetDirection( RadarRingSprite );
+
+		RadarBackSprite = MenuFind( 729 );
+		RadarBackVid = GetVid( RadarBackSprite );
+		RadarBackX = ToScreenX( GetX( RadarBackSprite ) );
+		RadarBackY = GetY( RadarBackSprite );
+		RadarBackZ = GetZ( RadarBackSprite );
+		RadarBackY = ToScreenY( RadarBackY, RadarBackZ );
+		RadarBackDir = GetDirection( RadarBackSprite );
+
+		FlashEnergyBar = MenuFind( 737, 999999 );	//Flash Energy Bar
+
+		RecalcArmorAndHp();
+		RecalcFlashEnergyBar();
+  }
+}
+
+
+//------------------------------------------------------------------------------------------
+ControlSpriteDir( int pSprite, int iGoalDir, int iDirSpeed, bool bHeroSprite )
+{
+	int CurDir = 0;
+	//change direction of pSprite
+	if( pSprite )
+	{
+		//zm2005Oct20 - добави?2-?услови?- чё-то непо?тное ту?.
+		if( iGoalDir >= 0 && pSprite == HeroHpSprite )
+			Action( HeroHpSprite, ACT_SET_INVISIBLE, 0 );
+		//
+		CurDir = GetDirection( pSprite );
+		if( CurDir != iGoalDir )
+		{
+			int d = iDirSpeed;
+			if( iGoalDir - CurDir < 0 )
+				d = -iDirSpeed;
+			CurDir += d * ( GetTime() - g_sbPrevTime ) / 1000;
+			//
+			if( CurDir > iGoalDir && d > 0 )
+				CurDir = iGoalDir;
+			if( CurDir < iGoalDir && d < 0 )
+				CurDir = iGoalDir;
+			//
+			if( !bHeroSprite )
+				AssignSpriteDir( pSprite, CurDir );
+			else
+			{
+				AssignHeroHpSpriteDir( CurDir );
+				//Log2( "bbb - AssignHeroHpSpriteDir " + itoa(CurDir) + "  --  " + itoa(iGoalDir) );
+			}
+		}
+	}
+	return CurDir;
+}
+
+
+
+
+//------------------------------------------------------------------------------------------
+//结束护甲恢复流程
+ArmorRegenStop()
+{
+	g_iArmorRegenState = 0;
+	g_iArmorRegenTime = 0;
+	g_iArmorRegenElapsed = 0;
+	g_iArmorRegenTotal = 0;
+	g_iArmorRegenZero = 0;
+}
+
+
+//------------------------------------------------------------------------------------------
+//护甲专家：无伤等待时间 0点20秒 → 50点17.5秒 → 100点15秒 → 200点10秒
+ArmorExpertDelayMs()
+{
+	//只认护甲所属英雄的天赋，避免切换控制单位后把别人的点数算进来
+	int hero = g_iArmorRegenHero;
+	if( !hero )
+		hero = CurHeroID;
+	int perk = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_DARKVISION );
+	int ms = ARMOR_REGEN_PARTIAL_DELAY - perk * 50;
+	if( ms < 10000 )
+		ms = 10000;
+	return ms;
+}
+
+
+//------------------------------------------------------------------------------------------
+//护甲专家：未归零时的回甲时间 1点180秒 → 50点160秒 → 100点140秒 → 200点100秒
+ArmorExpertRepairMs()
+{
+	int hero = g_iArmorRegenHero;
+	if( !hero )
+		hero = CurHeroID;
+	int perk = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_DARKVISION );
+	int ms = ARMOR_REGEN_PARTIAL_COOLDOWN - perk * 400;
+	if( ms < 100000 )
+		ms = 100000;
+	return ms;
+}
+
+
+//------------------------------------------------------------------------------------------
+//护甲专家：归零后的回甲时间 0点300秒 → 1点270秒 → 50点240秒 → 100点210秒 → 150点180秒 → 200点150秒
+//Armor_bayonet2_v2 / Armor_rejector_v4 / Armor_rejector_v5 专属：0点240秒 → 50点210 → 100点180 → 150点150 → 200点120
+ArmorExpertZeroRepairMs()
+{
+	int hero = g_iArmorRegenHero;
+	if( !hero )
+		hero = CurHeroID;
+	int perk = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_DARKVISION );
+	int item = SendCommandA( giCurArmy, EXT_GETITEMID, INV_ARMOR );
+	if( item && ( item == SendCommandC( EXT_GetIdByName, "Armor_bayonet2_v2" )
+	           || item == SendCommandC( EXT_GetIdByName, "Armor_rejector_v4" ) || item == SendCommandC( EXT_GetIdByName, "Armor_rejector_v5" ) ) )
+	{
+		int base = 240000;
+		int ms = base - perk * 600;
+		if( ms < 120000 )
+			ms = 120000;
+		return ms;
+	}
+	//普通护甲：按点数分段硬编码
+	if( perk <= 0 )
+		return 300000;
+	if( perk >= 200 )
+		return 150000;
+	if( perk >= 150 )
+		return 180000;
+	if( perk >= 100 )
+		return 210000;
+	if( perk >= 50 )
+		return 240000;
+	return 270000;	//1~49 点
+}
+
+
+//------------------------------------------------------------------------------------------
+//护甲专家：未归零恢复的保底时间（按点数分段线性）
+//0点 90秒；1点 80秒 → 50点 70秒 → 100点 60秒 → 150点 50秒 → 200点 40秒
+ArmorExpertMinTimeMs()
+{
+	int hero = g_iArmorRegenHero;
+	if( !hero )
+		hero = CurHeroID;
+	int perk = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_DARKVISION );
+	if( perk <= 0 )
+		return ARMOR_REGEN_MIN_TIME;
+	if( perk >= 200 )
+		return 40000;
+	if( perk > 150 )
+		return 50000 - ( perk - 150 ) * 200;
+	if( perk > 100 )
+		return 60000 - ( perk - 100 ) * 200;
+	if( perk > 50 )
+		return 70000 - ( perk - 50 ) * 200;
+	return 80000 - ( perk - 1 ) * 10000 / 49;
+}
+
+
+//------------------------------------------------------------------------------------------
+//护甲专家：按 G 键瞬间修满护甲，每关次数 100点1次 / 150点2次 / 200点3次
+//g_iArmorFixUsed / g_iArmorBurstPool / gsArmorFixLevel 定义在 common_defs，区域传送不重置
+static int g_iArmorFixKeyDown = 0;	//上一帧 G 键是否按下（边沿检测）
+static int g_iArmorFixLastTime = 0;	//上次触发的时刻（防抖）
+
+//嗜血屠夫：G 键瞬间回满生命，100 点 1 次、150 点 2 次、200 点 3 次，每关重置
+//g_iHealFixUsed / gsHealFixLevel 定义在 common_defs，区域传送不重置
+static int g_iHealFixKeyDown = 0;
+static int g_iHealFixLastTime = 0;
+
+//急救专家：G 键开启 12 秒无敌护罩，100 点 1 次、150 点 2 次、200 点 3 次
+//g_iShieldFixUsed / gsShieldFixLevel 定义在 common_defs，区域传送不重置
+static int g_iShieldFixKeyDown = 0;
+static int g_iShieldFixLastTime = 0;
+static int g_iShieldFixStart = 0;	//护罩开始时刻，用于准心下方进度槽
+
+//经验大师：G 键 5 分钟内经验 +25%，50 点 1 次、100 点 2 次、150 点 3 次
+//g_iEduFixUsed / gsEduFixLevel 定义在 common_defs，区域传送不重置
+static int g_iEduFixKeyDown = 0;
+static int g_iEduFixLastTime = 0;
+
+//秘藏猎人：G 键 10 分钟内每次奖励 +2，100 点 1 次、200 点 2 次，每关重置
+//g_iEagleFixUsed / gsEagleFixLevel 定义在 common_defs，区域传送不重置
+static int g_iEagleFixKeyDown = 0;
+static int g_iEagleFixLastTime = 0;
+
+ArmorExpertFixCharges( int perk )
+{
+	if( perk >= 200 )
+		return 3;
+	if( perk >= 150 )
+		return 2;
+	if( perk >= 100 )
+		return 1;
+	return 0;
+}
+
+//区域传送不算新关卡：只有战役/生存关卡号真正变化时才重置 G 次数与爆裂池
+ArmorLevelCheck()
+{
+	string key = "";
+	if( SendCommand( EXT_GETSURVIVEMODE ) )
+	{
+		if( giCurLevSurv < 0 )
+			return;
+		key = "S" + itoa( giCurLevSurv );
+	}
+	else
+	{
+		if( giCurLevCmpgn <= 0 )
+			return;
+		key = "C" + itoa( giCurLevCmpgn );
+	}
+	if( key == gsArmorFixLevel )
+		return;
+	gsArmorFixLevel = key;
+	g_iArmorFixUsed = 0;
+	g_iArmorBurstPool = 0;
+}
+
+//爆裂护甲额外 +3 次紧急修复机会：
+//只有基础次数还有剩余时才激活（0+3 仍为 0）；激活后本关保留，换回爆裂护甲可还原
+ArmorBurstBonusCharges( int perk )
+{
+	ArmorLevelCheck();
+	if( perk < 100 )
+	{
+		g_iArmorBurstPool = 0;
+		return 0;
+	}
+	int item = SendCommandA( giCurArmy, EXT_GETITEMID, INV_ARMOR );
+	if( item && ( item == SendCommandC( EXT_GetIdByName, "Armor_bayonet2_v2" )
+	           || item == SendCommandC( EXT_GetIdByName, "Armor_rejector_v4" )
+	           || item == SendCommandC( EXT_GetIdByName, "Armor_rejector_v5" ) ) )
+	{
+		//基础次数必须还有剩余，否则 0+3 依然是 0
+		if( ArmorExpertFixCharges( perk ) - g_iArmorFixUsed > 0 )
+			g_iArmorBurstPool = 3;
+		return g_iArmorBurstPool;
+	}
+	//非爆裂护甲不享受加成（次数池保留，等换回爆裂护甲再用）
+	return 0;
+}
+
+//剩余紧急修复次数：每帧按「配置次数 - 本关已用次数」实时计算
+ArmorExpertFixRemaining( int hero )
+{
+	ArmorLevelCheck();
+	int perk = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_DARKVISION );
+	//与 ArmorExpertEmergencyFix 的判定保持一致，避免 HUD 显示有次数但按 G 无效
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_VAMPIRE ) > perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_HEALING ) > perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_EDUCATION ) > perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_ADDMONEY ) > perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_SECRETSVISION ) > perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_HYPNOSIS ) > perk )
+		return 0;
+	int charges = ArmorExpertFixCharges( perk ) + ArmorBurstBonusCharges( perk );
+	int left = charges - g_iArmorFixUsed;
+	if( left < 0 )
+		left = 0;
+	return left;
+}
+
+//按 G 键紧急修复（只有护甲专家 100 点以上才有次数）
+ArmorExpertEmergencyFix( int armor, int hp )
+{
+	int hero = g_iArmorRegenHero;
+	if( !hero )
+		hero = CurHeroID;
+	int perk = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_DARKVISION );
+	//竞争：其他 G 天赋点数更高时，G 交给对应技能
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_VAMPIRE ) > perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_HEALING ) > perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_EDUCATION ) > perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_ADDMONEY ) > perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_SECRETSVISION ) > perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_HYPNOSIS ) > perk )
+		return 0;
+	int charges = ArmorExpertFixCharges( perk ) + ArmorBurstBonusCharges( perk );
+	int left = ArmorExpertFixRemaining( hero );
+	//
+	//G 键：兼容大小写与扩展码，按下即触发（不等其他系统释放）
+	int key = GetKey();
+	int down = ( key == 0x47 || key == 0x4700 || key == 0x67 || key == 0x6700 );
+	int pressed = ( down && !g_iArmorFixKeyDown );
+	g_iArmorFixKeyDown = down;
+	if( !pressed )
+		return 0;
+	int now = GetTime();
+	if( now - g_iArmorFixLastTime < 400 )	//防抖，避免长按或抖动重复触发
+		return 0;
+	g_iArmorFixLastTime = now;
+	if( charges <= 0 || left <= 0 || hp >= RPG_BASE_HP )
+		return 0;
+	//
+	SendCommandA( -1, EXT_REPAIRARMOR );
+	int hpAfter = SendCommand( EXT_GETSKILL, armor, RPGARMOR_HP );
+	if( hpAfter <= hp )
+		return 0;	//修复未生效则不消耗次数
+	//
+	g_iArmorFixUsed++;
+	ArmorRegenStop();
+	g_iArmorRegenPrevHp = -1;
+	return 1;
+}
+
+
+//------------------------------------------------------------------------------------------
+//区域传送不算新关卡：只有战役/生存关卡号真正变化时才重置 G 次数
+HealLevelCheck()
+{
+	string key = "";
+	if( SendCommand( EXT_GETSURVIVEMODE ) )
+	{
+		if( giCurLevSurv < 0 )
+			return;
+		key = "S" + itoa( giCurLevSurv );
+	}
+	else
+	{
+		if( giCurLevCmpgn <= 0 )
+			return;
+		key = "C" + itoa( giCurLevCmpgn );
+	}
+	if( key == gsHealFixLevel )
+		return;
+	gsHealFixLevel = key;
+	g_iHealFixUsed = 0;
+}
+
+EagleLevelCheck()
+{
+	string key = "";
+	if( SendCommand( EXT_GETSURVIVEMODE ) )
+	{
+		if( giCurLevSurv < 0 )
+			return;
+		key = "S" + itoa( giCurLevSurv );
+	}
+	else
+	{
+		if( giCurLevCmpgn <= 0 )
+			return;
+		key = "C" + itoa( giCurLevCmpgn );
+	}
+	if( key == gsEagleFixLevel )
+		return;
+	gsEagleFixLevel = key;
+	g_iEagleFixUsed = 0;
+	giEagleBuffStart = 0;
+}
+
+ShieldLevelCheck()
+{
+	string key = "";
+	if( SendCommand( EXT_GETSURVIVEMODE ) )
+	{
+		if( giCurLevSurv < 0 )
+			return;
+		key = "S" + itoa( giCurLevSurv );
+	}
+	else
+	{
+		if( giCurLevCmpgn <= 0 )
+			return;
+		key = "C" + itoa( giCurLevCmpgn );
+	}
+	if( key == gsShieldFixLevel )
+		return;
+	gsShieldFixLevel = key;
+	g_iShieldFixUsed = 0;
+	g_iShieldFixStart = 0;
+}
+
+EduLevelCheck()
+{
+	string key = "";
+	if( SendCommand( EXT_GETSURVIVEMODE ) )
+	{
+		if( giCurLevSurv < 0 )
+			return;
+		key = "S" + itoa( giCurLevSurv );
+	}
+	else
+	{
+		if( giCurLevCmpgn <= 0 )
+			return;
+		key = "C" + itoa( giCurLevCmpgn );
+	}
+	if( key == gsEduFixLevel )
+		return;
+	gsEduFixLevel = key;
+	g_iEduFixUsed = 0;
+}
+
+//------------------------------------------------------------------------------------------
+HealFixCharges( int perk )
+{
+	if( perk >= 200 )
+		return 3;
+	if( perk >= 150 )
+		return 2;
+	if( perk >= 100 )
+		return 1;
+	return 0;
+}
+
+//嗜血屠夫剩余次数：每帧按「配置次数 - 本关已用次数」实时计算
+HealFixRemaining( int hero )
+{
+	HealLevelCheck();
+	int perk = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_VAMPIRE );
+	//与 HealFixTact 的判定保持一致，避免 HUD 显示有次数但按 G 无效
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_EDUCATION ) > perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_ADDMONEY ) > perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_SECRETSVISION ) > perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_HYPNOSIS ) > perk )
+		return 0;
+	int charges = HealFixCharges( perk );
+	int left = charges - g_iHealFixUsed;
+	if( left < 0 )
+		left = 0;
+	return left;
+}
+
+//按 G 键瞬间回满生命（嗜血屠夫 100 点以上才有次数）
+HealFixTact()
+{
+	if( !Flagman( giCurArmy ) || !IsCharacter( Flagman( giCurArmy ) ) )
+		return 0;
+	int hero = CurHeroID;
+	int perk = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_VAMPIRE );
+	//急救专家点数更高时，G 交给护罩
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_HEALING ) > perk )
+		return 0;
+	//装甲工程点数更高时，G 只用于修甲
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_DARKVISION ) > perk )
+		return 0;
+	//经验大师点数更高时，G 交给经验加成
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_EDUCATION ) > perk )
+		return 0;
+	//军火商人点数更高时，G 用于打开商店
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_ADDMONEY ) > perk )
+		return 0;
+	//秘藏猎人点数更高时，G 交给隐藏点强化
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_SECRETSVISION ) > perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_HYPNOSIS ) > perk )
+		return 0;
+	int left = HealFixRemaining( hero );
+	int charges = HealFixCharges( perk );
+	if( charges <= 0 || left <= 0 )
+		return 0;
+	//
+	//G 键：与护甲专家共用按键，两个天赋互斥，不会同时触发
+	int key = GetKey();
+	int down = ( key == 0x47 || key == 0x4700 || key == 0x67 || key == 0x6700 );
+	int pressed = ( down && !g_iHealFixKeyDown );
+	g_iHealFixKeyDown = down;
+	if( !pressed )
+		return 0;
+	int now = GetTime();
+	if( now - g_iHealFixLastTime < 400 )	//防抖
+		return 0;
+	g_iHealFixLastTime = now;
+	//
+	int hp = SendCommand( EXT_GETSKILL, hero, RPGHERO__HP );
+	//current max HP exactly as the hero screen reports it
+	//(do not rebuild it from health/strength: that double-counts the vampire bonus)
+	int maxHp = SendCommand( EXT_GETSKILL, hero, RPGHERO_MAXHP, 1 );
+	//嗜血屠夫 G 技能：回满到上限并额外获得 100% 上限的临时血量（第 5 参数 true = 允许超过生命上限）
+	//规则：当前血量高于血量上限（身上还有临时血量）时不能使用技能
+	int targetHp = maxHp * 2;
+	if( maxHp <= 0 || hp > maxHp || hp >= targetHp )
+		return 0;
+	//
+	SendCommandA( giCurArmy, EXT_ADDSKILL, RPGHERO__HP, targetHp - hp, true );
+	int hpAfter = SendCommand( EXT_GETSKILL, hero, RPGHERO__HP );
+	if( hpAfter <= hp )
+		return 0;	//未生效则不消耗次数
+	//
+	g_iHealFixUsed++;
+	return 1;
+}
+
+
+//急救专家：可用次数（100 点 1 次，150 点 2 次，200 点 3 次）
+ShieldFixCharges( int perk )
+{
+	if( perk >= 200 )
+		return 3;
+	if( perk >= 150 )
+		return 2;
+	if( perk >= 100 )
+		return 1;
+	return 0;
+}
+
+//急救专家剩余次数：每帧按「配置次数 - 本关已用次数」实时计算
+ShieldFixRemaining( int hero )
+{
+	ShieldLevelCheck();
+	int perk = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_HEALING );
+	//嗜血屠夫点数更高时，当前选择的是嗜血，护罩不生效
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_VAMPIRE ) > perk )
+		return 0;
+	int left = ShieldFixCharges( perk ) - g_iShieldFixUsed;
+	if( left < 0 )
+		left = 0;
+	return left;
+}
+
+//按 G 键开启 12 秒无敌护罩（急救专家 100 点以上才有次数）
+ShieldFixTact()
+{
+	ShieldLevelCheck();
+	if( !Flagman( giCurArmy ) || !IsCharacter( Flagman( giCurArmy ) ) )
+		return 0;
+	int hero = CurHeroID;
+	int perk = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_HEALING );
+	//嗜血屠夫点数更高时，G 交给嗜血回血
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_VAMPIRE ) > perk )
+		return 0;
+	//装甲工程点数更高时，G 只用于修甲
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_DARKVISION ) > perk )
+		return 0;
+	//经验大师点数更高时，G 交给经验加成
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_EDUCATION ) > perk )
+		return 0;
+	//军火商人点数更高时，G 用于打开商店
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_ADDMONEY ) > perk )
+		return 0;
+	//秘藏猎人点数更高时，G 交给隐藏点强化
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_SECRETSVISION ) > perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_HYPNOSIS ) > perk )
+		return 0;
+	int left = ShieldFixRemaining( hero );
+	if( left <= 0 )
+		return 0;
+	//护罩持续期间，剩余时间大于 2 秒时不能再次使用
+	if( g_iShieldFixStart > 0 && GetTime() - g_iShieldFixStart < 10000 )
+		return 0;
+	//
+	int key = GetKey();
+	int down = ( key == 0x47 || key == 0x4700 || key == 0x67 || key == 0x6700 );
+	int pressed = ( down && !g_iShieldFixKeyDown );
+	g_iShieldFixKeyDown = down;
+	if( !pressed )
+		return 0;
+	int now = GetTime();
+	if( now - g_iShieldFixLastTime < 400 )	//防抖
+		return 0;
+	g_iShieldFixLastTime = now;
+	//
+	AddInvulnNet( giCurArmy, 12000 );
+	g_iShieldFixStart = now;
+	g_iShieldFixUsed++;
+	return 1;
+}
+
+
+//经验大师：可用次数（50 点 1 次，100 点 2 次，150 点 3 次）
+EduFixCharges( int perk )
+{
+	//50 点 1 次，100 点 2 次，150 点 3 次
+	if( perk >= 150 )
+		return 3;
+	if( perk >= 100 )
+		return 2;
+	if( perk >= 50 )
+		return 1;
+	return 0;
+}
+
+//经验大师剩余次数：每帧按「配置次数 - 本关已用次数」实时计算
+EduFixRemaining( int hero )
+{
+	EduLevelCheck();
+	int perk = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_EDUCATION );
+	//其它 G 天赋点数更高时，视作未选择经验大师（与其它天赋的 > 判定保持一致）
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_HEALING ) > perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_VAMPIRE ) > perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_DARKVISION ) > perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_ADDMONEY ) > perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_SECRETSVISION ) > perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_HYPNOSIS ) > perk )
+		return 0;
+	int left = EduFixCharges( perk ) - g_iEduFixUsed;
+	if( left < 0 )
+		left = 0;
+	return left;
+}
+
+//按 G 键获得 5 分钟经验 +25%（经验大师 50 点以上才有次数）
+EduFixTact()
+{
+	EduLevelCheck();
+	if( !Flagman( giCurArmy ) || !IsCharacter( Flagman( giCurArmy ) ) )
+		return 0;
+	int hero = CurHeroID;
+	int perk = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_EDUCATION );
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_HEALING ) > perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_VAMPIRE ) > perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_DARKVISION ) > perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_ADDMONEY ) > perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_SECRETSVISION ) > perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_HYPNOSIS ) > perk )
+		return 0;
+	int left = EduFixRemaining( hero );
+	if( left <= 0 )
+		return 0;
+	//效果已激活时不重复消耗次数
+	if( giEduBuffStart > 0 && GetTime() - giEduBuffStart < 300000 )
+		return 0;
+	//
+	int key = GetKey();
+	int down = ( key == 0x47 || key == 0x4700 || key == 0x67 || key == 0x6700 );
+	int pressed = ( down && !g_iEduFixKeyDown );
+	g_iEduFixKeyDown = down;
+	if( !pressed )
+		return 0;
+	int now = GetTime();
+	if( now - g_iEduFixLastTime < 400 )	//防抖
+		return 0;
+	g_iEduFixLastTime = now;
+	//
+	giEduBuffStart = now;
+	g_iEduBuffLastTime = now;
+	g_iEduFixUsed++;
+	return 1;
+}
+
+
+//军火商人：剩余开店次数（50 点 1 次，100 点 2 次，150 点 3 次，200 点 4 次，每关重置）
+ShopFixRemaining( int hero )
+{
+	int perk = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_ADDMONEY );
+	//其它 G 天赋点数更高时，视作未选择军火商人
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_HEALING ) > perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_EDUCATION ) > perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_VAMPIRE ) > perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_DARKVISION ) > perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_SECRETSVISION ) > perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_HYPNOSIS ) > perk )
+		return 0;
+	//
+	//换关卡时由 ShopLevelCheck() 统一重置，区域传送不重置
+	int left = 0;
+	if( perk >= 200 )
+		left = 4;
+	else if( perk >= 150 )
+		left = 3;
+	else if( perk >= 100 )
+		left = 2;
+	else if( perk >= 50 )
+		left = 1;
+	left = left - giShopFixUsed;
+	if( left < 0 )
+		left = 0;
+	return left;
+}
+
+
+//秘藏猎人：剩余强化次数（50 点 1 次，100 点 2 次，150 点 3 次，每关重置）
+EagleFixCharges( int perk )
+{
+	if( perk >= 150 )
+		return 3;
+	if( perk >= 100 )
+		return 2;
+	if( perk >= 50 )
+		return 1;
+	return 0;
+}
+
+EagleFixRemaining( int hero )
+{
+	EagleLevelCheck();
+	int perk = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_SECRETSVISION );
+	//其它 G 天赋点数更高时，视作未选择秘藏猎人（与 EagleFixTact 的 > 判定一致）
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_HEALING ) > perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_EDUCATION ) > perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_VAMPIRE ) > perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_DARKVISION ) > perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_ADDMONEY ) > perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_HYPNOSIS ) > perk )
+		return 0;
+	int left = EagleFixCharges( perk ) - g_iEagleFixUsed;
+	if( left < 0 )
+		left = 0;
+	return left;
+}
+
+//按 G 键：10 分钟内每次奖励 +2
+EagleFixTact()
+{
+	EagleLevelCheck();
+	if( !Flagman( giCurArmy ) || !IsCharacter( Flagman( giCurArmy ) ) )
+		return 0;
+	int hero = CurHeroID;
+	int perk = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_SECRETSVISION );
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_HEALING ) > perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_EDUCATION ) > perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_VAMPIRE ) > perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_DARKVISION ) > perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_ADDMONEY ) > perk )
+		return 0;
+	int left = EagleFixRemaining( hero );
+	if( left <= 0 )
+		return 0;
+	//效果已激活时不重复消耗次数
+	if( giEagleBuffStart > 0 && GetTime() - giEagleBuffStart < 600000 )
+		return 0;
+	//
+	int key = GetKey();
+	int down = ( key == 0x47 || key == 0x4700 || key == 0x67 || key == 0x6700 );
+	int pressed = ( down && !g_iEagleFixKeyDown );
+	g_iEagleFixKeyDown = down;
+	if( !pressed )
+		return 0;
+	int now = GetTime();
+	if( now - g_iEagleFixLastTime < 400 )	//防抖
+		return 0;
+	g_iEagleFixLastTime = now;
+	//
+	giEagleBuffStart = now;
+	g_iEagleFixUsed++;
+	return 1;
+}
+
+
+//------------------------------------------------------------------------------------------
+//枪械专家（枪械达人）：G 键子弹时间，敌人移动速度降到 25%、子弹速度降到 10%，射击间隔 +50%，持续 30 秒
+#define GUNSLOW_PERCENT		25
+#define GUNSLOW_BULLET_PERCENT	10
+#define GUNSLOW_RELOAD_PERCENT	150
+#define GUNSLOW_MS			30000
+#define GUNSLOW_MAX_VID		512
+
+//MOD 追加的敌对单位：未收录在 MonstersVid 中，单独补入减速名单
+static int GunSlowExtraVid[] = { 890, 1950, 2129, 2380, 2390, 2391, 2394, 2404,
+                                 2416, 2430, 3418, 3454, 3455, 3456, 3477,
+                                 4004, 4010 };
+
+//玩家整理出的全部敌对弹药 VID
+static int GunSlowEnemyBulletVid[] = { 1336, 2138, 1044, 1016, 1826, 1836,
+                                       1152, 1045, 240, 1337, 2190, 2189,
+                                       109, 1876, 2021, 2105, 173, 3814,
+                                       243, 2358, 3790, 3463,
+                                       //BOSS 3464/3465 的真实弹丸：1993/1995 是速度 0 的发射容器，
+                                       //其 ChildVid[8]（2136/1994）才是实际飞行的弹丸
+                                       2136, 1994,
+                                       //单位 3839/61/2042/3020 等用容器/脚本生成的真实弹丸：
+                                       //GetVidData(unit, VID_CHILD+ANI_FIGHT) 抓不到它们，
+                                       //但其模板速度有值，加入名单即可被模板重写减速
+                                       2041, 3027, 244, 1333, 3007,
+                                       1904 };
+
+//降速快照：vid 与对应原始速度，用于结束或换关时精确还原
+static int g_iGunSlowVid[ GUNSLOW_MAX_VID ];
+static int g_iGunSlowOrig[ GUNSLOW_MAX_VID ];
+static int g_iGunSlowReload[ GUNSLOW_MAX_VID ];		//原始射击间隔
+static int g_iGunSlowReloadV[ GUNSLOW_MAX_VID ];	//原始连射间隔
+static int g_iGunSlowBullet[ GUNSLOW_MAX_VID ];	//1=子弹(按 GUNSLOW_BULLET_PERCENT 降), 0=单位(按 GUNSLOW_PERCENT 降)
+static int g_iGunSlowCnt = 0;
+
+//主快照：首次见到某 VID 时记录其真实原始速度/射速，全程不覆盖。
+//所有还原都从此恢复，避免某次还原漏掉后模板越叠越慢、永不复原。
+static int g_iGunSlowMasterVid[ GUNSLOW_MAX_VID ];
+static int g_iGunSlowMasterOrig[ GUNSLOW_MAX_VID ];
+static int g_iGunSlowMasterReload[ GUNSLOW_MAX_VID ];
+static int g_iGunSlowMasterReloadV[ GUNSLOW_MAX_VID ];
+static int g_iGunSlowMasterCnt = 0;
+
+//把 VID 的真实原始值记入主快照（仅首次，永不覆盖）
+GunSlowMasterCapture( int iVid, int orig, int reload, int reloadV )
+{
+	if( iVid <= 0 )
+		return;
+	int i;
+	for( i = 0; i < g_iGunSlowMasterCnt; i++ )
+		if( g_iGunSlowMasterVid[ i ] == iVid )
+			return;
+	if( g_iGunSlowMasterCnt >= GUNSLOW_MAX_VID )
+		return;
+	g_iGunSlowMasterVid[ g_iGunSlowMasterCnt ] = iVid;
+	g_iGunSlowMasterOrig[ g_iGunSlowMasterCnt ] = orig;
+	g_iGunSlowMasterReload[ g_iGunSlowMasterCnt ] = reload;
+	g_iGunSlowMasterReloadV[ g_iGunSlowMasterCnt ] = reloadV;
+	g_iGunSlowMasterCnt++;
+}
+
+//从主快照还原全部 VID 的速度/射速（不受 g_iGunSlowApplied 守卫限制）。
+//即使某次正常还原漏掉、模板停在减速值，调用本函数也能拉回真实原始值。
+GunSlowRestoreFromMaster()
+{
+	int i;
+	for( i = 0; i < g_iGunSlowMasterCnt; i++ )
+	{
+		int vid = g_iGunSlowMasterVid[ i ];
+		//注意：本脚本语言不支持 continue，用 if 包裹代替
+		if( vid > 0 )
+		{
+			if( g_iGunSlowMasterOrig[ i ] > 0 )
+				SetVidData( vid, VID_SPEED, g_iGunSlowMasterOrig[ i ] );
+			if( g_iGunSlowMasterReload[ i ] > 0 )
+				SetVidData( vid, VID_RELOAD_TIME, g_iGunSlowMasterReload[ i ] );
+			if( g_iGunSlowMasterReloadV[ i ] > 0 )
+				SetVidData( vid, VID_RELOAD_TIME_IN_VOLLEY, g_iGunSlowMasterReloadV[ i ] );
+		}
+	}
+}
+
+//------------------------------------------------------------------------------------------
+//区域传送不算新关卡：只有战役/生存关卡号真正变化时才重置枪械专家 G 次数
+GunLevelCheck()
+{
+	string key = "";
+	if( SendCommand( EXT_GETSURVIVEMODE ) )
+	{
+		if( giCurLevSurv < 0 )
+			return;
+		key = "S" + itoa( giCurLevSurv );
+	}
+	else
+	{
+		if( giCurLevCmpgn <= 0 )
+			return;
+		key = "C" + itoa( giCurLevCmpgn );
+	}
+	if( key == gsGunFixLevel )
+		return;
+	gsGunFixLevel = key;
+	g_iGunFixUsed = 0;
+	g_iGunSlowStart = 0;
+	g_iGunSlowResist = 0;
+}
+
+//------------------------------------------------------------------------------------------
+//枪械专家：可用次数（100 点 1 次，150 点 2 次，200 点 3 次）
+GunFixCharges( int perk )
+{
+	if( perk >= 200 )
+		return 3;
+	if( perk >= 150 )
+		return 2;
+	if( perk >= 100 )
+		return 1;
+	return 0;
+}
+
+//玩家当前武器的子弹 VID：不能一起降速，否则会把自己的子弹也变慢
+GunSlowIsPlayerBulletVid( int iVid )
+{
+	if( iVid <= 0 )
+		return 0;
+	if( giCurArmy < 0 || giCurArmy >= MAX_PLAYER )
+		return 0;
+	int wpn = CurWeapon[ giCurArmy ];
+	if( !wpn )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, wpn, RPGWEAPON_BULLETVID ) == iVid )
+		return 1;
+	return 0;
+}
+
+//是否属于 MOD 追加的敌对单位
+GunSlowIsExtraVid( int iVid )
+{
+	int i;
+	for( i = 0; i < sizeof( GunSlowExtraVid ) / 4; i++ )
+		if( GunSlowExtraVid[ i ] == iVid )
+			return 1;
+	return 0;
+}
+
+//登记一个 VID 并降速，重复登记自动忽略
+GunSlowAddVid( int iVid, int percent )
+{
+	if( iVid <= 0 )
+		return;
+	int i;
+	for( i = 0; i < g_iGunSlowCnt; i++ )
+		if( g_iGunSlowVid[ i ] == iVid )
+			return;
+	if( g_iGunSlowCnt >= GUNSLOW_MAX_VID )
+		return;
+	int orig = GetVidData( iVid, VID_SPEED );
+	int reload = GetVidData( iVid, VID_RELOAD_TIME );
+	int reloadV = GetVidData( iVid, VID_RELOAD_TIME_IN_VOLLEY );
+	if( orig <= 0 && reload <= 0 && reloadV <= 0 )
+		return;
+	//记入主快照（仅首次，永不覆盖），供还原时拉回真实原始值
+	GunSlowMasterCapture( iVid, orig, reload, reloadV );
+	g_iGunSlowVid[ g_iGunSlowCnt ] = iVid;
+	g_iGunSlowOrig[ g_iGunSlowCnt ] = orig;
+	g_iGunSlowReload[ g_iGunSlowCnt ] = reload;
+	g_iGunSlowReloadV[ g_iGunSlowCnt ] = reloadV;
+	//登记时按 percent 记录是否为子弹：不能用精灵类型判定，因为 U_AVIA(16) 既可能是
+	//投射物(如单位 61/3839 的子弹 243)也可能是飞行怪物，按类型会漏掉真子弹
+	if( percent == GUNSLOW_BULLET_PERCENT )
+		g_iGunSlowBullet[ g_iGunSlowCnt ] = 1;
+	else
+		g_iGunSlowBullet[ g_iGunSlowCnt ] = 0;
+	g_iGunSlowCnt++;
+	if( orig > 0 )
+	{
+		int val = orig * percent / 100;
+		if( val < 1 )
+			val = 1;
+		SetVidData( iVid, VID_SPEED, val );
+	}
+	//射击间隔 +50%（放大到 1.5 倍）
+	if( reload > 0 )
+		SetVidData( iVid, VID_RELOAD_TIME, reload * GUNSLOW_RELOAD_PERCENT / 100 );
+	if( reloadV > 0 )
+		SetVidData( iVid, VID_RELOAD_TIME_IN_VOLLEY, reloadV * GUNSLOW_RELOAD_PERCENT / 100 );
+}
+
+//把场上敌方单位的移动上限同步为它当前 VID 速度
+//降速阶段 VID 已是 25%，还原阶段 VID 已恢复原值，所以同一个函数两种用途都成立
+//按「减速登记表」判定目标单位：不再硬编码 army 过滤，避免玩家阵营不是 1 时漏掉敌人
+GunSlowSyncUnits()
+{
+	g_iGunSlowUnitCnt = 0;
+	int unit = FirstUnit( U_UNIT | U_AVIA );
+	while( unit )
+	{
+		int vid = GetVid( unit );
+		int sp = GetVidData( vid, VID_SPEED );
+		if( sp > 0 )
+		{
+			int j;
+			int hit = 0;
+			for( j = 0; j < g_iGunSlowCnt; j++ )
+			{
+				if( g_iGunSlowVid[ j ] == vid && !g_iGunSlowBullet[ j ] )
+				{
+					hit = 1;
+					break;
+				}
+			}
+			if( hit )
+			{
+				Action( unit, ACT_SET_SPEED, sp );
+				g_iGunSlowUnitCnt++;
+			}
+		}
+		unit = NextUnit();
+	}
+}
+
+//周期性重写模板，防止关卡脚本把已减速的值还原回原值（200ms 调一次）
+GunSlowReapply()
+{
+	int i;
+	for( i = 0; i < g_iGunSlowCnt; i++ )
+	{
+		int vid = g_iGunSlowVid[ i ];
+		//注意：本脚本语言不支持 continue，用 if 包裹代替
+		if( vid > 0 )
+		{
+			int percent;
+			if( g_iGunSlowBullet[ i ] )
+				percent = GUNSLOW_BULLET_PERCENT;
+			else
+				percent = GUNSLOW_PERCENT;
+			int orig = g_iGunSlowOrig[ i ];
+			if( orig > 0 )
+			{
+				int val = orig * percent / 100;
+				if( val < 1 )
+					val = 1;
+				SetVidData( vid, VID_SPEED, val );
+			}
+			if( g_iGunSlowReload[ i ] > 0 )
+				SetVidData( vid, VID_RELOAD_TIME, g_iGunSlowReload[ i ] * GUNSLOW_RELOAD_PERCENT / 100 );
+			if( g_iGunSlowReloadV[ i ] > 0 )
+				SetVidData( vid, VID_RELOAD_TIME_IN_VOLLEY, g_iGunSlowReloadV[ i ] * GUNSLOW_RELOAD_PERCENT / 100 );
+		}
+	}
+}
+
+//每帧重写敌方子弹模板：引擎会每帧把子弹速度从原始值还原回模板，
+//200ms 一次压不住，必须每帧写回（参考 common_compaign.lgc 每帧 SetVidData 子弹速度的做法）。
+//只处理已登记为子弹的 VID（按登记时的 g_iGunSlowBullet 标记，而非精灵类型），
+//怪物模板不会被引擎还原、无需每帧写。U_AVIA(16) 的投射物(如 243)不是 U_CANNON，
+//若按类型过滤会被漏掉；这里用标记确保所有真子弹都被每帧重写。
+GunSlowSlowBulletTemplates()
+{
+	int i;
+	for( i = 0; i < g_iGunSlowCnt; i++ )
+	{
+		int vid = g_iGunSlowVid[ i ];
+		if( vid > 0 && g_iGunSlowBullet[ i ] )
+		{
+			int orig = g_iGunSlowOrig[ i ];
+			if( orig > 0 )
+			{
+				int val = orig * GUNSLOW_BULLET_PERCENT / 100;
+				if( val < 1 )
+					val = 1;
+				SetVidData( vid, VID_SPEED, val );
+			}
+			if( g_iGunSlowReload[ i ] > 0 )
+				SetVidData( vid, VID_RELOAD_TIME, g_iGunSlowReload[ i ] * GUNSLOW_RELOAD_PERCENT / 100 );
+			if( g_iGunSlowReloadV[ i ] > 0 )
+				SetVidData( vid, VID_RELOAD_TIME_IN_VOLLEY, g_iGunSlowReloadV[ i ] * GUNSLOW_RELOAD_PERCENT / 100 );
+		}
+	}
+}
+
+//直接减速场上已飞行的敌方子弹：子弹是 B_CANNON 类精灵，不是 unit，
+//必须用 FirstSprite/NextSprite 枚举；目标速度用快照原值计算，
+//不依赖模板（模板会被引擎还原回原速）。每帧调用把活子弹钉在减速后速度上。
+GunSlowSlowLiveBullets()
+{
+	int s = FirstSprite();
+	while( s )
+	{
+		int vid = GetVid( s );
+		if( vid > 0 )
+		{
+			int st = GetVidData( vid, VID_SPRITETYPE );
+			if( st == U_CANNON )
+			{
+				if( !GunSlowIsPlayerBulletVid( vid ) )
+				{
+					int j;
+					int idx = -1;
+					for( j = 0; j < g_iGunSlowCnt; j++ )
+					{
+						if( g_iGunSlowVid[ j ] == vid )
+						{
+							idx = j;
+							break;
+						}
+					}
+					if( idx >= 0 )
+					{
+						int orig = g_iGunSlowOrig[ idx ];
+						if( orig > 0 )
+						{
+							int target = orig * GUNSLOW_BULLET_PERCENT / 100;
+							if( target < 1 )
+								target = 1;
+							int cur = Action( s, ACT_GET_SPEED );
+							if( cur != target )
+								Action( s, ACT_SET_SPEED, target );
+						}
+					}
+				}
+			}
+		}
+		s = NextSprite();
+	}
+}
+
+
+
+//对全部怪物 VID 及其战斗子弹 VID 应用降速
+GunSlowApply()
+{
+	if( g_iGunSlowApplied )
+		return;
+	g_iGunSlowApplied = 1;
+	//激活前先从主快照自愈：若上次还原漏掉导致模板停在减速值，这里拉回真实原始值，
+	//避免把已减速的值当成"原始速度"再次叠乘（120→30→7 越来越慢永不复原）。
+	GunSlowRestoreFromMaster();
+	//画面压暗并偏冷（alpha 传 0，避免 alpha=255 走加亮通道把画面提亮），
+	//随后在技能持续时间内平滑还原
+	g_iGunSlowGammaOrig = GetGamma();
+	g_iGunSlowGrayGamma = GammaEncodeToDword( -110, -95, -55, 0 );
+	SetGamma( g_iGunSlowGrayGamma );
+	g_iGunSlowGammaStart = GetTime();
+	//先降怪物 VID 速度：影响之后刷出的敌人
+	g_iGunSlowCnt = 0;
+	int i;
+	int bulletVid;
+	for( i = 0; i < sizeof( MonstersVid ) / 4; i++ )
+		GunSlowAddVid( MonstersVid[ i ], GUNSLOW_PERCENT );
+	for( i = 0; i < sizeof( MonsterParentsVid ) / 4; i++ )
+		GunSlowAddVid( MonsterParentsVid[ i ], GUNSLOW_PERCENT );
+	//MOD 追加的敌对单位
+	for( i = 0; i < sizeof( GunSlowExtraVid ) / 4; i++ )
+		GunSlowAddVid( GunSlowExtraVid[ i ], GUNSLOW_PERCENT );
+	//再降敌方子弹 VID，新发射的子弹会直接变慢
+	for( i = 0; i < sizeof( MonstersVid ) / 4; i++ )
+	{
+		bulletVid = GetVidData( MonstersVid[ i ], VID_CHILD + ANI_FIGHT );
+		if( !GunSlowIsPlayerBulletVid( bulletVid ) )
+			GunSlowAddVid( bulletVid, GUNSLOW_BULLET_PERCENT );
+	}
+	for( i = 0; i < sizeof( MonsterParentsVid ) / 4; i++ )
+	{
+		bulletVid = GetVidData( MonsterParentsVid[ i ], VID_CHILD + ANI_FIGHT );
+		if( !GunSlowIsPlayerBulletVid( bulletVid ) )
+			GunSlowAddVid( bulletVid, GUNSLOW_BULLET_PERCENT );
+	}
+	//MOD 追加敌对单位的子弹
+	for( i = 0; i < sizeof( GunSlowExtraVid ) / 4; i++ )
+	{
+		bulletVid = GetVidData( GunSlowExtraVid[ i ], VID_CHILD + ANI_FIGHT );
+		if( !GunSlowIsPlayerBulletVid( bulletVid ) )
+			GunSlowAddVid( bulletVid, GUNSLOW_BULLET_PERCENT );
+	}
+	//敌对弹药 VID（玩家整理）
+	for( i = 0; i < sizeof( GunSlowEnemyBulletVid ) / 4; i++ )
+		if( !GunSlowIsPlayerBulletVid( GunSlowEnemyBulletVid[ i ] ) )
+			GunSlowAddVid( GunSlowEnemyBulletVid[ i ], GUNSLOW_BULLET_PERCENT );
+	//最后把场上敌人的移动上限同步到已降速的 VID
+	GunSlowSyncUnits();
+	//注：不逐发遍历场上子弹——ACT_SET_SPEED 不驱动子弹飞行（全脚本仅用于载具/单位），
+	//子弹减速由每帧 GunSlowBulletTemplates 模板重写完成，遍历纯属掉帧开销。
+}
+
+//按快照还原子弹 VID 速度，并恢复敌方单位移动上限
+GunSlowRestore()
+{
+	g_iGunSlowGammaStart = 0;
+	if( !g_iGunSlowApplied )
+		return;
+	//先把模板恢复原值，再用登记表把场上敌人的实例速度同步回原值，最后清空登记表
+	//（清表必须在 SyncUnits 之后，否则恢复阶段查不到目标单位）
+	GunSlowRestoreFromMaster();
+	GunSlowSyncUnits();
+	g_iGunSlowCnt = 0;
+	//恢复画面色彩
+	if( g_iGunSlowGrayGamma )
+		SetGamma( g_iGunSlowGammaOrig );
+	g_iGunSlowGrayGamma = 0;
+	g_iGunSlowApplied = 0;
+}
+
+//枪械专家剩余次数：每帧按「配置次数 - 本关已用次数」实时计算
+GunFixRemaining( int hero )
+{
+	GunLevelCheck();
+	int perk = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_HYPNOSIS );
+	//其它 G 天赋点数不低于枪械专家时，视作未选择枪械专家（点数并列时 G 不可用）
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_HEALING ) >= perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_EDUCATION ) >= perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_VAMPIRE ) >= perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_DARKVISION ) >= perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_ADDMONEY ) >= perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_SECRETSVISION ) >= perk )
+		return 0;
+	int left = GunFixCharges( perk ) - g_iGunFixUsed;
+	if( left < 0 )
+		left = 0;
+	return left;
+}
+
+//按 G 键进入子弹时间（枪械专家 100 点以上才有次数）
+GunFixTact()
+{
+	//先处理持续时间与结束还原
+	if( g_iGunSlowStart > 0 )
+	{
+		int elapsed = GetTime() - g_iGunSlowStart;
+		if( elapsed < 0 || elapsed >= GUNSLOW_MS )
+		{
+			GunSlowRestore();
+			g_iGunSlowStart = 0;
+			g_iGunSlowResist = 0;
+		}
+		else if( !g_iGunSlowApplied )
+		{
+			GunSlowApply();
+			g_iGunSlowTick = GetTime();
+		}
+		else if( GetTime() - g_iGunSlowTick >= 200 )
+		{
+			//新刷出的敌人补一次降速；并重写模板防止被关卡脚本还原
+			GunSlowReapply();
+			GunSlowSyncUnits();
+			g_iGunSlowTick = GetTime();
+		}
+		//画面压暗后，在技能持续时间内平滑还原
+		if( g_iGunSlowGrayGamma )
+		{
+			int gp = ( GetTime() - g_iGunSlowGammaStart ) * 255 / GUNSLOW_MS;
+			if( gp < 0 )
+				gp = 0;
+			if( gp >= 255 )
+			{
+				SetGamma( g_iGunSlowGammaOrig );
+				g_iGunSlowGrayGamma = 0;
+			}
+			else
+				SetGamma( CountGamma( g_iGunSlowGrayGamma, g_iGunSlowGammaOrig, gp ) );
+		}
+		//逐帧：重写子弹模板压住引擎每帧还原。子弹飞行速度由模板决定。
+		if( g_iGunSlowApplied )
+			GunSlowSlowBulletTemplates();
+	}
+	//非正常游戏状态（过关、死亡等）立即还原，避免污染 VID
+	if( GameState != GAME_NORMAL )
+	{
+		GunSlowRestoreFromMaster();	//过关/死亡/菜单等非游戏状态必清
+		GunSlowRestore();
+		g_iGunSlowStart = 0;
+		g_iGunSlowResist = 0;
+		return 0;
+	}
+	//
+	if( !Flagman( giCurArmy ) || !IsCharacter( Flagman( giCurArmy ) ) )
+		return 0;
+	int hero = CurHeroID;
+	int perk = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_HYPNOSIS );
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_HEALING ) >= perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_EDUCATION ) >= perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_VAMPIRE ) >= perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_DARKVISION ) >= perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_ADDMONEY ) >= perk )
+		return 0;
+	if( SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_SECRETSVISION ) >= perk )
+		return 0;
+	int left = GunFixRemaining( hero );
+	if( left <= 0 )
+		return 0;
+	//效果已激活时不重复消耗次数
+	if( g_iGunSlowStart > 0 )
+		return 0;
+	//菜单中不响应 G
+	if( giMenuState != MT_NOMENU )
+		return 0;
+	//
+	int key = GetKey();
+	int down = ( key == 0x47 || key == 0x4700 || key == 0x67 || key == 0x6700 );
+	int pressed = ( down && !g_iGunFixKeyDown );
+	g_iGunFixKeyDown = down;
+	if( !pressed )
+		return 0;
+	int now = GetTime();
+	if( now - g_iGunFixLastTime < 400 )	//防抖
+		return 0;
+	g_iGunFixLastTime = now;
+	//
+	g_iGunSlowStart = now;
+	g_iGunFixUsed++;
+	g_iGunSlowResist = 40;	//子弹时间期间 +40% 临时抗性
+	GunSlowApply();
+	g_iGunSlowTick = now;
+	return 1;
+}
+
+
+//------------------------------------------------------------------------------------------
+//护甲自动恢复：归零时先等准心数值闪完；未归零时 20 秒没有变化再开始
+UpdateArmorRegen()
+{
+	ArmorLevelCheck();
+	int armor = SendCommandA( -1, EXT_GETARMORID );
+	if( !armor )
+	{
+		if( g_iArmorRegenArmor )
+			ArmorRegenStop();
+		g_iArmorRegenArmor = 0;
+		return 0;
+	}
+	//
+	int hp = SendCommand( EXT_GETSKILL, armor, RPGARMOR_HP );
+	int now = GetTime();
+	int partialDelay = ArmorExpertDelayMs();
+	//
+	//护甲专家：按 G 键紧急修复
+	if( ArmorExpertEmergencyFix( armor, hp ) )
+		return 1;
+	//
+	//换了护甲，整个流程重新开始
+	if( armor != g_iArmorRegenArmor )
+	{
+		g_iArmorRegenArmor = armor;
+		g_iArmorRegenHero = CurHeroID;
+		ArmorRegenStop();
+		g_iArmorRegenPrevHp = hp;
+		g_iArmorRegenChangeTime = now;
+		return 0;
+	}
+	//
+	//恢复过程中护甲归零：清空已有进度，按归零流程重新计时
+	if( hp <= 0 && !g_iArmorRegenZero && ( g_iArmorRegenState == 2 || g_iArmorRegenState == 3 ) )
+	{
+		g_iArmorRegenZero = 1;
+		g_iArmorRegenState = 1;
+		g_iArmorRegenElapsed = 0;
+		g_iArmorRegenTotal = 0;
+		g_iArmorRegenHpStart = 0;
+		g_iArmorRegenPrevHp = 0;
+		g_iArmorRegenChangeTime = now;
+		g_iArmorRegenTime = now;
+		return 1;
+	}
+	//归零阶段：等 20 秒后开始 180 秒恢复
+	if( g_iArmorRegenState == 1 )
+	{
+		//等待期间被修好：取消归零流程
+		if( hp > 0 )
+		{
+			ArmorRegenStop();
+			g_iArmorRegenPrevHp = hp;
+			g_iArmorRegenChangeTime = now;
+			return 1;
+		}
+		if( now - g_iArmorRegenTime >= partialDelay )
+		{
+			g_iArmorRegenState = 2;
+			g_iArmorRegenElapsed = 0;
+			g_iArmorRegenTotal = ArmorExpertZeroRepairMs();
+			g_iArmorRegenTime = now;
+			g_iArmorRegenHpStart = 0;
+			g_iArmorRegenPrevHp = 0;
+		}
+		return 0;
+	}
+	//
+	//恢复中：按时间比例渐进直设护甲耐久
+	if( g_iArmorRegenState == 2 )
+	{
+		//
+		//已接近满值（护甲数字显示 100%）：直接补满并结束，避免“数值满、槽未跑完”
+		if( hp >= 99500 )
+		{
+			SendCommandA( -1, EXT_REPAIRARMOR, RPG_BASE_HP );
+			ArmorRegenStop();
+			g_iArmorRegenPrevHp = RPG_BASE_HP;
+			g_iArmorRegenChangeTime = now;
+			return 1;
+		}
+		//
+		//累计恢复时间，钳到总时长
+		g_iArmorRegenElapsed += now - g_iArmorRegenTime;
+		g_iArmorRegenTime = now;
+		if( g_iArmorRegenElapsed > g_iArmorRegenTotal )
+			g_iArmorRegenElapsed = g_iArmorRegenTotal;
+		//
+		//按比例计算本帧目标比值
+		int progress = g_iArmorRegenElapsed * 1000 / g_iArmorRegenTotal;	//0~1000
+		int targetHp = g_iArmorRegenHpStart + ( 100000 - g_iArmorRegenHpStart ) * progress / 1000;
+		//归零恢复：冷却期间保持 0，冷却结束后一次性恢复至满值
+		if( g_iArmorRegenZero && g_iArmorRegenElapsed < g_iArmorRegenTotal )
+			targetHp = 0;
+		if( targetHp > 100000 )
+			targetHp = 100000;
+		//
+		//耐久低于上一帧直设值：被打了，暂停计时；归零恢复期间受伤不中断计时
+		if( !g_iArmorRegenZero && hp < g_iArmorRegenPrevHp )
+		{
+			g_iArmorRegenHpStart = hp;
+			g_iArmorRegenPrevHp = hp;
+			g_iArmorRegenChangeTime = now;
+			g_iArmorRegenState = 3;
+			return 1;
+		}
+		//
+		//耐久超过目标值：被商店/拾取修好，取消恢复流程
+		if( hp > targetHp + 2 )
+		{
+			ArmorRegenStop();
+			g_iArmorRegenPrevHp = hp;
+			g_iArmorRegenChangeTime = now;
+			return 1;
+		}
+		//
+		//渐进直设护甲比值，并记录本帧直设值作为下一帧伤害检测基准
+		if( targetHp > 0 )
+			SendCommandA( -1, EXT_REPAIRARMOR, targetHp );
+		g_iArmorRegenPrevHp = targetHp;
+		//
+		//到点：恢复完成
+		if( g_iArmorRegenElapsed >= g_iArmorRegenTotal )
+		{
+			ArmorRegenStop();
+			g_iArmorRegenPrevHp = RPG_BASE_HP;
+			g_iArmorRegenChangeTime = now;
+			return 1;
+		}
+		return 0;
+	}
+	//
+	//暂停中：20 秒内耐久没有变化就继续计时
+	if( g_iArmorRegenState == 3 )
+	{
+		if( hp < g_iArmorRegenPrevHp )
+		{
+			g_iArmorRegenPrevHp = hp;
+			g_iArmorRegenHpStart = hp;
+			g_iArmorRegenChangeTime = now;
+			return 0;
+		}
+		if( hp > g_iArmorRegenPrevHp )
+		{
+			ArmorRegenStop();
+			g_iArmorRegenPrevHp = hp;
+			g_iArmorRegenChangeTime = now;
+			return 1;
+		}
+		if( now - g_iArmorRegenChangeTime >= partialDelay )
+		{
+			g_iArmorRegenState = 2;
+			g_iArmorRegenElapsed = 0;
+			g_iArmorRegenTotal = ArmorExpertRepairMs() / 1000 * ( 100000 - hp ) / 100;
+			if( g_iArmorRegenTotal < ArmorExpertMinTimeMs() )
+				g_iArmorRegenTotal = ArmorExpertMinTimeMs();
+			g_iArmorRegenTime = now;
+			g_iArmorRegenHpStart = hp;
+			g_iArmorRegenPrevHp = hp;
+		}
+		return 0;
+	}
+	//
+	//耐久为 0：归零流程，等无伤等待时间后开始归零回满（ARMOR_REGEN_COOLDOWN）
+	if( hp <= 0 )
+	{
+		g_iArmorRegenZero = 1;
+		g_iArmorRegenState = 1;
+		g_iArmorRegenTime = now;
+		g_iArmorRegenPrevHp = hp;
+		g_iArmorRegenChangeTime = now;
+		return 0;
+	}
+	//
+	//耐久已满：不进入流程
+	if( hp >= RPG_BASE_HP )
+	{
+		g_iArmorRegenPrevHp = hp;
+		g_iArmorRegenChangeTime = now;
+		return 0;
+	}
+	//
+	//耐久不满：20 秒内没有变化才进入恢复
+	if( hp != g_iArmorRegenPrevHp )
+	{
+		g_iArmorRegenPrevHp = hp;
+		g_iArmorRegenChangeTime = now;
+		return 0;
+	}
+	if( now - g_iArmorRegenChangeTime < partialDelay )
+		return 0;
+	//
+	g_iArmorRegenState = 2;
+	g_iArmorRegenElapsed = 0;
+	g_iArmorRegenTotal = ArmorExpertRepairMs() / 1000 * ( 100000 - hp ) / 100;	//总时长随缺口比例
+	if( g_iArmorRegenTotal < ArmorExpertMinTimeMs() )	//保底：无护甲工程 90 秒，有护甲工程按点数 80→40 秒
+		g_iArmorRegenTotal = ArmorExpertMinTimeMs();
+	g_iArmorRegenTime = now;
+	g_iArmorRegenHpStart = hp;
+	g_iArmorRegenPrevHp = hp;
+	return 0;
+}
+
+
+//------------------------------------------------------------------------------------------
+//经验大师 BUFF 计时：地图时钟回退时保留已过去的时间，不重新给满 5 分钟
+EduBuffClockTact()
+{
+	if( giEduBuffStart <= 0 )
+		return;
+	int now = GetTime();
+	int elapsed = now - giEduBuffStart;
+	if( elapsed < 0 )
+	{
+		int before = g_iEduBuffLastTime - giEduBuffStart;
+		if( before < 0 )
+			before = 0;
+		giEduBuffStart = now - before;
+		elapsed = before;
+	}
+	if( elapsed >= 300000 )
+		giEduBuffStart = 0;
+	g_iEduBuffLastTime = now;
+}
+
+//------------------------------------------------------------------------------------------
+//------------------------------------------------------------------------------------------
+DrawStateBar( int iHeroIsDirty )
+{
+	if( !g_sbPrevTime )
+		g_sbPrevTime = GetTime();
+	//先校正经验 BUFF 的地图时钟回退，再处理其它逻辑
+	EduBuffClockTact();
+	//G 技能不依赖状态栏是否显示；菜单和非正常游戏状态不响应
+	if( GameState == GAME_NORMAL && giMenuState == MT_NOMENU )
+	{
+		//嗜血屠夫：按 G 键瞬间回满生命
+		HealFixTact();
+		//急救专家：按 G 键开启 12 秒无敌护罩
+		ShieldFixTact();
+		//经验大师：按 G 键获得 5 分钟经验加成
+		EduFixTact();
+		//秘藏猎人：按 G 键 10 分钟内每次奖励 +2
+		EagleFixTact();
+		//护甲自动恢复 + 护甲专家 G 修复：不依赖状态栏，TAB 隐藏后继续生效
+		if( UpdateArmorRegen() )
+			g_iArmorRegenDirty = 1;
+	}
+	//枪械专家：内部自行处理 GameState 与持续效果还原
+	GunFixTact();
+	//
+	if( !StateBar )
+		return;
+
+	int MustRecalc;
+	MustRecalc = 0;
+
+	//护甲恢复在状态栏隐藏期间产生的变化，重新显示时刷新一次
+	if( g_iArmorRegenDirty )
+	{
+		MustRecalc = 1;
+		g_iArmorRegenDirty = 0;
+	}
+
+	//включени?выключение радара
+	int RadarDirtyState = SendCommandA( -1, EXT_GETITEMDIRTY, CurHeroID, ITM_RADAR );
+	if( RadarDirtyState == DS_CHANGESTATE )
+		RadarIsOn^=1;
+
+	//
+	if( iHeroIsDirty || RadarDirtyState )
+		MustRecalc = 1;
+	//
+	if( AmmoBarReload )
+	{
+		int AmmoPercent;
+		AmmoPercent = SetAmmoBar( AmmoBarReload, SendCommandA( -1, EXT_GETRELOADBARDIR ), 255, 0 );
+
+		if( AmmoPercent >= RPG_BASE_HP )
+		{
+			SetAmmoBar( AmmoBarMain, SendCommandA( -1, EXT_GETCURAMMOBARDIR, 1 ) );
+			SetAmmoBar( AmmoBarReload, 0 );
+		}
+	}
+	//zmNEWFeb20 - мигани?полоск?hp
+	if(!HpBlinkTime && SendCommand(EXT_GetBlinkStatebar) )
+	{
+		HpBlinkTime = GetTime();
+		Action( HeroHpSprite, ACT_CHANGE_VID, 2232 );
+	}
+	else
+	if(HpBlinkTime && !SendCommand(EXT_GetBlinkStatebar))
+	{
+		HpBlinkTime = 0;
+		Action( HeroHpSprite, ACT_CHANGE_VID, 736 );
+	}
+	//
+	/*if(HpBlinkTime)
+	{
+		int DefAplha = 0x7F;
+		int BlinkAplha = 0;
+		int DeltaTime = (GetTime() - HpBlinkTime) % 1000;
+		int iGamma = 0;
+		if( DeltaTime <= 500 )
+			iGamma = CountAlpha( DefAplha, BlinkAplha, (DeltaTime * 255 / 500) );
+		else
+		if( DeltaTime < 1000 )
+			iGamma = CountAlpha( BlinkAplha, DefAplha, ((DeltaTime-500) * 255 / 500) );
+		else
+			iGamma = 0;
+		//
+		Action( HeroHpSprite, ACT_SET_GAMMA, iGamma << 24 );
+	}
+	else
+		Action( HeroHpSprite, ACT_SET_GAMMA, 0 << 24 );*/
+
+	//
+	RecalcFlashEnergyBar();
+
+	//анимац? выезжающей полоск?"новы?уровен? ExpAddSprite
+	if( ExpAddSpriteAnimTime )
+	{
+		int d = NEXTLEVEL_SLIDE_SPEED;
+		if( ExpAddSpriteDeltaXGoal - ExpAddSpriteDeltaX < 0 )
+			d = -NEXTLEVEL_SLIDE_SPEED;
+		ExpAddSpriteDeltaX += ( GetTime() - ExpAddSpriteAnimTime ) * d / 1000;
+		//
+		if( ExpAddSpriteDeltaX < MIN_EXPADD_DELTA_X || ExpAddSpriteDeltaX > 0 )
+			ExpAddSpriteAnimTime = 0;
+		if( ExpAddSpriteDeltaX > 0 )
+			ExpAddSpriteDeltaX = 0;
+		if( ExpAddSpriteDeltaX < MIN_EXPADD_DELTA_X )
+			ExpAddSpriteDeltaX = MIN_EXPADD_DELTA_X;
+		//
+		MoveExpAddSprite();
+	}
+
+	//
+	ControlSpriteDir( HeroHpSprite, HeroHpSprite_GoalDir, HPSPRITE_DIR_SPEED, true );
+	ControlSpriteDir( ArmorHpSprite, ArmorHpSprite_GoalDir, ARMORSPRITE_DIR_SPEED, false );
+	int buf = ControlSpriteDir( CurExpSprite, CurExpSprite_GoalDir, CUREXPSPRITE_DIR_SPEED, false );
+	//LogToConsole( itoa(CurExpSprite_GoalDir) );
+	if( CurExpSprite_GoalDir == 256 && buf >= 250 )
+	{
+		CurExpSprite_GoalDir = -2;
+		MustRecalc = true;
+		RealShowExpAddSprite();
+	}
+
+	//check change of hp for non-character flagmans
+	if( !IsCharacter( Flagman(giCurArmy) ) /*&& !IsCar( Flagman(giCurArmy) )*/ )
+	{
+		static int PrevHp = -123456;
+		int CurHp = Action( Flagman(giCurArmy), ACT_GET_HP );
+		if( PrevHp != CurHp )
+			MustRecalc = true;
+		//
+		PrevHp = CurHp;
+	}
+
+	//затычк? обновляем statebar ра??секунд?
+	static int PrevTime = 0;
+	if(!PrevTime)
+		PrevTime = GetTime();
+	//
+	if( GetTime() - PrevTime >= 1000 )
+	{
+		MustRecalc = true;
+		PrevTime = GetTime();
+	}
+
+	//recalc all if needed
+	if( MustRecalc )
+	{
+		RecalcArmorAndHp();
+		//Log2("Recalc Armor And Hp on statebar");
+	}
+
+	//
+	g_sbPrevTime = GetTime();
+}
+
+
+//------------------------------------------------------------------------------------------
+ShowExpAddSprite()
+{
+//по идее, надпис?пр?добавленны?очки опыт?надо показать ту? но
+//хочется, чтоб?он?вылезл?посл?того, ка?полоск?exp доползет до конц?
+	CurExpSprite_GoalDir = 256;
+	//LogToConsole("ShowExpAddSprite()");
+	ExpAddSpriteDeltaXGoal = 0;
+	ExpAddSpriteAnimTime = GetTime();
+}
+
+
+//------------------------------------------------------------------------------------------
+HideExpAddSprite()
+{
+	ExpAddSpriteDeltaXGoal = MIN_EXPADD_DELTA_X;
+	ExpAddSpriteAnimTime = GetTime();
+	//
+	if(!StateBar)
+	{
+		ExpAddSpriteDeltaX = MIN_EXPADD_DELTA_X;
+		ExpAddSpriteAnimTime = 0;
+		MoveExpAddSprite();
+		CurExpSprite_GoalDir = -2;
+	}
+}
+
+
+//------------------------------------------------------------------------------------------
+// 准星 HUD：左侧血量，右侧弹匣量/总弹药量
+//
+// 数字用自制贴图 UI.vid（vid 404，100x112，69 帧）绘制
+// 帧序：0~9 绿，17~26 橙，34~43 红，51~60 蓝
+// 每组 10~16 依次为生、命、护、甲、弹、匣、备
+//
+// 注意：HUD 精灵创建后按准星位移量更新坐标，避免把屏幕绝对坐标直接写给 ACT_CHANGE_COOR。
+#define AIM_DIGIT_VID		404
+#define AIM_GSKILL_VID		421		//G键强化次：100x112，15 帧 = 5 字 x 3 色（0 绿 1 橙 2 红）
+#define AIM_DIGIT_Z		4000
+#define AIM_DIGIT_BASE_SCALE	240		//1080p 下 0.24 倍，数字与中文标签再次缩小约 10%
+#define AIM_DIGIT_CELLW		100		//字形宽度（原始像素）
+#define AIM_DIGIT_CELLH		112		//字形高度（原始像素）
+#define AIM_DIGIT_SPACING	47		//新字格留白较大，缩小字距避免数字过度分散
+#define AIM_LABEL_SPACING	78		//中文字形较宽，使用独立字距
+
+//血量 5 位 + 护甲 5 位 + 弹匣 4 位 + 总弹药 6 位 + 四组两字标签
+#define AIM_HP_SLOTS		5
+#define AIM_ARMOR_SLOTS		5
+#define AIM_MAG_SLOTS		4
+#define AIM_TOTAL_SLOTS		6
+#define AIM_MAX_SPRITES		29
+
+//换弹槽：复用游戏 AMMO 条精灵 733（39x6，方向 = 填充比例）
+#define AIM_RELOAD_VID		733
+#define AIM_RELOAD_W		60		//1080p 下宽度（像素）
+#define AIM_RELOAD_H		7		//1080p 下高度（像素）
+#define AIM_RELOAD_STEPS	20		//进度分档，避免每帧重建
+
+//(黑名单已移除，恢复为按弹匣数判断)
+
+static int AimDigits[40];
+static int AimDigitX[40];
+static int AimDigitY[40];
+static int AimDigitCnt = 0;
+static int AimHudScale = 1000;	//千分比缩放，1000 = 原始大小
+static int AimHudCellW = 100;
+static int AimHudCellH = 112;
+static int AimHudAdvW = 36;	//数字字距（像素）
+static int AimLabelAdvW = 60;	//中文字距（像素）
+
+//上一帧状态（用于判断是否需要重建）
+static int AimLastX = -99999;	//上一帧 HUD 锚点
+static int AimLastY = -99999;
+static int AimLastHp = -1;
+static int AimLastArmor = -1;
+static int AimLastMag = -1;
+static int AimLastTotal = -1;
+static int AimLastColor = -1;
+static int AimLastFlags = -1;
+static int AimLastHealFix = -1;
+static int AimLastShieldFix = -1;
+static int AimLastEduFix = -1;
+static int AimLastShopFix = -1;
+static int AimLastEagleFix = -1;
+static int AimLastGunFix = -1;
+static int AimLastGSkill = -1;
+
+//换弹槽精灵：0 = 底槽，1 = 填充
+static int AimReloadBar[2] = { 0, 0 };
+static int AimReloadStep = -1;
+static int AimReloadX = 0;
+static int AimReloadY = 0;
+//护甲恢复冷却槽：复用 733 换弹条，显示在护甲数值下方
+static int AimArmorCoolBar = 0;
+static int AimArmorCoolX = -99999;
+static int AimArmorCoolY = -99999;
+static int AimArmorCoolDir = -1;
+static int AimArmorCoolW = 0;
+static int AimArmorCoolBg = 0;
+//生命下方的冷却槽：0 = 吸血鬼回血，1 = 自愈天赋，2 = 鹰眼洞察，3 = 急救护罩，4 = 经验大师加成，5 = 秘藏猎人强化，复用 733 换弹条
+static int AimCoolBar[7] = { 0, 0, 0, 0, 0, 0, 0 };
+static int AimCoolX[7] = { -99999, -99999, -99999, -99999, -99999, -99999, -99999 };
+static int AimCoolY[7] = { -99999, -99999, -99999, -99999, -99999, -99999, -99999 };
+static int AimCoolDir[7] = { -1, -1, -1, -1, -1, -1, -1 };
+static int AimCoolW[7] = { 0, 0, 0, 0, 0, 0, 0 };
+static int AimCoolBg[7] = { 0, 0, 0, 0, 0, 0, 0 };
+
+//换弹期间锁定显示的弹匣数（-1 = 未锁定）
+static int AimMagHold = -1;
+static int AimMagJumpTime = 0;	//锁定开始时间（用于兜底解锁）
+static int AimLastClip = -1;	//上一帧的弹匣容量（用于识别换枪）
+static int AimReloadStartTotal = -1;	//换弹开始时的总弹量（低弹药换弹虚标修正）
+
+//护甲耐久归零闪烁：共 6 次，间隔 0.5 秒，每次熄灭 0.25 秒
+#define AIM_ARMOR_BLINK_INTERVAL	500
+#define AIM_ARMOR_BLINK_HIDE		250
+#define AIM_ARMOR_BLINK_TIMES		6
+
+static int AimArmorBlinkStart = -1;	//闪烁开始时间，-1 = 未闪烁
+static int AimArmorBlinkPrevHp = -1;	//上一帧护甲耐久
+static int AimArmorFirst = 0;		//护甲数字在 AimDigits 中的起始索引
+static int AimArmorCount = 0;		//护甲数字个数
+
+//------------------------------------------------------------------------------------------
+RemoveAimHudSprites()
+{
+	int i;
+	for( i = 0; i < AimDigitCnt; i++ )
+	{
+		if( AimDigits[i] )
+			Destroy( AimDigits[i] );
+		AimDigits[i] = 0;
+	}
+	AimDigitCnt = 0;
+}
+
+//------------------------------------------------------------------------------------------
+//清理并强制下一帧重建
+DestroyAimHudDigits()
+{
+	RemoveAimHudSprites();
+	RemoveAimReloadBar();
+	DestroyAimArmorCoolBar();
+	DestroyAimCoolBars();
+	AimMagHold = -1;
+	AimLastClip = -1;
+	AimReloadStartTotal = -1;
+	AimLastX = -99999;
+	AimLastY = -99999;
+	AimLastHp = -1;
+	AimLastArmor = -1;
+	AimLastMag = -1;
+	AimLastTotal = -1;
+	AimLastColor = -1;
+	AimLastFlags = -1;
+	AimLastGSkill = -1;
+	AimArmorFirst = 0;
+	AimArmorCount = 0;
+}
+
+//------------------------------------------------------------------------------------------
+// 百分比 -> 颜色索引（>60% 绿=0，<40% 红=2，其余橙=1）
+AimHudColorFrame( int iPercent )
+{
+	if( iPercent > 60 )
+		return 0;	//绿
+	if( iPercent < 40 )
+		return 2;	//红
+	return 1;		//橙
+}
+
+//------------------------------------------------------------------------------------------
+AimDigitCountOf( int iValue )
+{
+	int n = 1;
+	while( iValue >= 10 )
+	{
+		iValue = iValue / 10;
+		n++;
+	}
+	return n;
+}
+
+//------------------------------------------------------------------------------------------
+AimDigitAt( int iValue, int iFromRight )
+{
+	int i;
+	int d = 0;
+	for( i = 0; i <= iFromRight; i++ )
+	{
+		d = iValue % 10;
+		iValue = iValue / 10;
+	}
+	return d;
+}
+
+//------------------------------------------------------------------------------------------
+// 数字在 100px 字格内的左右留白（源像素，含 4px 近黑描边）
+AimDigitPad( int d )
+{
+	if( d == 1 )
+		return 31;
+	if( d == 3 || d == 5 )
+		return 26;
+	return 25;
+}
+
+//------------------------------------------------------------------------------------------
+// 一个数的最高位数字
+AimFirstDigit( int v )
+{
+	while( v >= 10 )
+		v = v / 10;
+	return v;
+}
+
+//------------------------------------------------------------------------------------------
+// 在屏幕坐标 (x,y) 创建一个字符精灵
+// 帧号 = 颜色 * 17 + 字符索引（0~9 数字，10~16 中文标签）
+CreateAimDigitSprite( int iGlyph, int x, int y, int iColor )
+{
+	int dir = SendCommand( EXT_GETABSDIR, AIM_DIGIT_VID, iColor * 17 + iGlyph );
+	int spr = CreateSprite( AIM_DIGIT_VID, x, y + AIM_DIGIT_Z, AIM_DIGIT_Z, dir );
+	if( spr )
+	{
+		Action( spr, ACT_SET_SCALE, AimHudScale, AimHudScale, 1000 );
+	}
+	return spr;
+}
+
+//------------------------------------------------------------------------------------------
+//G键强化图的字符：帧号 = 字序号 * 3 + 颜色（0 = 绿，1 = 橙，2 = 红）
+CreateAimGSkillSprite( int iGlyph, int iColor, int x, int y )
+{
+	int dir = SendCommand( EXT_GETABSDIR, AIM_GSKILL_VID, iGlyph * 3 + iColor );
+	int spr = CreateSprite( AIM_GSKILL_VID, x, y + AIM_DIGIT_Z, AIM_DIGIT_Z, dir );
+	if( spr )
+	{
+		Action( spr, ACT_SET_SCALE, AimHudScale, AimHudScale, 1000 );
+	}
+	return spr;
+}
+
+//------------------------------------------------------------------------------------------
+DrawAimGSkillGlyph( int iGlyph, int iColor, int x, int y )
+{
+	AimDigitX[ AimDigitCnt ] = x;
+	AimDigitY[ AimDigitCnt ] = y;
+	AimDigits[ AimDigitCnt ] = CreateAimGSkillSprite( iGlyph, iColor, x, y );
+	AimDigitCnt++;
+}
+
+//------------------------------------------------------------------------------------------
+//G 键强化：返回点数严格最高的天赋剩余次数；点数并列时返回 0
+AimGSkillLeft( int healLeft, int shieldLeft, int eduLeft, int shopLeft, int eagleLeft, int gunLeft )
+{
+	int hero = CurHeroID;
+	int pVamp = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_VAMPIRE );
+	int pShield = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_HEALING );
+	int pArmor = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_DARKVISION );
+	int pEdu = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_EDUCATION );
+	int pShop = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_ADDMONEY );
+	int pEagle = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_SECRETSVISION );
+	int pGun = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_HYPNOSIS );
+	int best = pVamp;
+	if( pShield > best )
+		best = pShield;
+	if( pArmor > best )
+		best = pArmor;
+	if( pEdu > best )
+		best = pEdu;
+	if( pShop > best )
+		best = pShop;
+	if( pEagle > best )
+		best = pEagle;
+	if( pGun > best )
+		best = pGun;
+	int same = 0;
+	if( pVamp == best )
+		same++;
+	if( pShield == best )
+		same++;
+	if( pArmor == best )
+		same++;
+	if( pEdu == best )
+		same++;
+	if( pShop == best )
+		same++;
+	if( pEagle == best )
+		same++;
+	if( pGun == best )
+		same++;
+	if( same != 1 )
+		return 0;	//点数并列时 G 不可用，不显示
+	if( pVamp == best )
+		return healLeft;
+	if( pShield == best )
+		return shieldLeft;
+	if( pArmor == best )
+	{
+		//没穿护甲时不显示护甲强化次数
+		if( !SendCommandA( -1, EXT_GETARMORID ) )
+			return 0;
+		return ArmorExpertFixRemaining( hero );
+	}
+	if( pEdu == best )
+		return eduLeft;
+	if( pShop == best )
+		return shopLeft;
+	if( pEagle == best )
+		return eagleLeft;
+	if( pGun == best )
+		return gunLeft;
+	return 0;
+}
+
+//------------------------------------------------------------------------------------------
+// 记录并绘制一个字符，使标签与数字共用移动和销毁逻辑
+DrawAimGlyph( int iGlyph, int iColor, int x, int y )
+{
+	AimDigitX[ AimDigitCnt ] = x;
+	AimDigitY[ AimDigitCnt ] = y;
+	AimDigits[ AimDigitCnt ] = CreateAimDigitSprite( iGlyph, x, y, iColor );
+	AimDigitCnt++;
+}
+
+//------------------------------------------------------------------------------------------
+// 画一个数（最多 iMaxDigits 位，bRight 右对齐）
+DrawAimNumber( int iValue, int iMaxDigits, int iColor, int x, int y, bool bRight )
+{
+	int n = AimDigitCountOf( iValue );
+	if( n > iMaxDigits )
+		n = iMaxDigits;
+	//
+	//CreateSprite 的 x,y 是精灵中心；右对齐让末格右边缘落在 x，左对齐让首格左边缘落在 x
+	int startX = x + AimHudCellW / 2;
+	if( bRight )
+		startX = x - AimHudCellW / 2 - ( n - 1 ) * AimHudAdvW;
+	//
+	int i;
+	for( i = 0; i < n; i++ )
+	{
+		int d = AimDigitAt( iValue, n - 1 - i );
+		DrawAimGlyph( d, iColor, startX + i * AimHudAdvW, y );
+	}
+}
+
+//------------------------------------------------------------------------------------------
+//护甲耐久归零后闪烁提示：返回 1/0 = 本帧是否可见，-1 = 未闪烁
+ProcessAimArmorBlink( int armorHp, bool bShowArmor )
+{
+	int now = GetTime();
+	//
+	if( !bShowArmor || armorHp > 0 )
+	{
+		AimArmorBlinkStart = -1;
+		AimArmorBlinkPrevHp = armorHp;
+		return -1;
+	}
+	//检测耐久从有到 0 的瞬间，触发一次闪烁
+	if( armorHp <= 0 && AimArmorBlinkPrevHp > 0 )
+		AimArmorBlinkStart = now;
+	AimArmorBlinkPrevHp = armorHp;
+	//
+	if( AimArmorBlinkStart < 0 )
+		return -1;
+	if( now - AimArmorBlinkStart >= AIM_ARMOR_BLINK_INTERVAL * AIM_ARMOR_BLINK_TIMES )
+	{
+		AimArmorBlinkStart = -1;
+		return 1;
+	}
+	return ( now - AimArmorBlinkStart ) % AIM_ARMOR_BLINK_INTERVAL >= AIM_ARMOR_BLINK_HIDE;
+}
+
+//------------------------------------------------------------------------------------------
+SetAimArmorVisible( int bVisible )
+{
+	int i;
+	int hide = 1;
+	if( bVisible )
+		hide = 0;
+	for( i = AimArmorFirst; i < AimArmorFirst + AimArmorCount; i++ )
+	{
+		if( AimDigits[i] )
+			Action( AimDigits[i], ACT_SET_INVISIBLE, hide );
+	}
+}
+
+//------------------------------------------------------------------------------------------
+RemoveAimReloadBar()
+{
+	if( AimReloadBar[0] )
+		Destroy( AimReloadBar[0] );
+	if( AimReloadBar[1] )
+		Destroy( AimReloadBar[1] );
+	AimReloadBar[0] = 0;
+	AimReloadBar[1] = 0;
+	AimReloadStep = -1;
+}
+
+//------------------------------------------------------------------------------------------
+//冷却槽的红色底槽：比进度条略大一点，进度快满时也能看出剩余范围
+CreateAimCoolBg( int cx, int cy, int iWidth )
+{
+	int noDir = GetVidData( AIM_RELOAD_VID, VID_NO_DIR ) - 1;
+	if( noDir < 1 )
+		noDir = 1;
+	int h = ScreenY() * AIM_RELOAD_H / 1080;
+	if( h < 3 )
+		h = 3;
+	int spr = CreateSprite( AIM_RELOAD_VID, cx, cy + AIM_DIGIT_Z, AIM_DIGIT_Z - 1,
+		Call_ii( EXT_GETABSDIR, AIM_RELOAD_VID, noDir ) );
+	if( spr )
+	{
+		Action( spr, ACT_SET_SCALE, ( iWidth + 6 ) * 1000 / 39, ( h + 2 ) * 1000 / 6, 1000 );
+		Action( spr, ACT_SET_GAMMA, GammaEncodeToDword( -70, -210, -210 ) );
+	}
+	return spr;
+}
+
+//------------------------------------------------------------------------------------------
+SetAimCoolBgScale( int spr, int iWidth )
+{
+	if( !spr )
+		return;
+	int h = ScreenY() * AIM_RELOAD_H / 1080;
+	if( h < 3 )
+		h = 3;
+	Action( spr, ACT_SET_SCALE, ( iWidth + 6 ) * 1000 / 39, ( h + 2 ) * 1000 / 6, 1000 );
+}
+
+//------------------------------------------------------------------------------------------
+//销毁护甲恢复冷却槽
+DestroyAimArmorCoolBar()
+{
+	if( AimArmorCoolBar )
+		Destroy( AimArmorCoolBar );
+	AimArmorCoolBar = 0;
+	if( AimArmorCoolBg )
+		Destroy( AimArmorCoolBg );
+	AimArmorCoolBg = 0;
+	AimArmorCoolX = -99999;
+	AimArmorCoolY = -99999;
+	AimArmorCoolDir = -1;
+	AimArmorCoolW = 0;
+}
+
+//------------------------------------------------------------------------------------------
+//护甲恢复冷却槽：iPercent < 0 表示隐藏；(cx,cy) 为精灵中心，iWidth 总长度
+DrawAimArmorCoolBar( int cx, int cy, int iWidth, int iPercent )
+{
+	if( iPercent < 0 )
+	{
+		DestroyAimArmorCoolBar();
+		return;
+	}
+	//
+	if( iPercent > 100 )
+		iPercent = 100;
+	if( iWidth < 20 )
+		iWidth = 20;
+	int noDir = GetVidData( AIM_RELOAD_VID, VID_NO_DIR ) - 1;
+	if( noDir < 1 )
+		noDir = 1;
+	int frame = noDir * iPercent / 100;
+	if( frame < 1 )
+		frame = 1;
+	int dir = Call_ii( EXT_GETABSDIR, AIM_RELOAD_VID, frame );
+	//
+	//已存在时只更新坐标、长度和进度，避免每帧销毁重建
+	if( AimArmorCoolBar )
+	{
+		if( AimArmorCoolX != cx || AimArmorCoolY != cy )
+		{
+			int deltaX = cx - AimArmorCoolX;
+			int deltaY = cy - AimArmorCoolY;
+			Action( AimArmorCoolBar, ACT_CHANGE_COOR, GetX( AimArmorCoolBar ) + deltaX,
+				GetY( AimArmorCoolBar ) + deltaY, GetZ( AimArmorCoolBar ) );
+			if( AimArmorCoolBg )
+				Action( AimArmorCoolBg, ACT_CHANGE_COOR, GetX( AimArmorCoolBg ) + deltaX,
+					GetY( AimArmorCoolBg ) + deltaY, GetZ( AimArmorCoolBg ) );
+			AimArmorCoolX = cx;
+			AimArmorCoolY = cy;
+		}
+		if( AimArmorCoolW != iWidth )
+		{
+			int h = ScreenY() * AIM_RELOAD_H / 1080;
+			if( h < 3 )
+				h = 3;
+			Action( AimArmorCoolBar, ACT_SET_SCALE, iWidth * 1000 / 39, h * 1000 / 6, 1000 );
+			SetAimCoolBgScale( AimArmorCoolBg, iWidth );
+			AimArmorCoolW = iWidth;
+		}
+		if( AimArmorCoolDir != dir )
+		{
+			Action( AimArmorCoolBar, ACT_CHANGE_DIRECTION, dir );
+			AimArmorCoolDir = dir;
+		}
+		if( !AimArmorCoolBg )
+			AimArmorCoolBg = CreateAimCoolBg( cx, cy, iWidth );
+		return;
+	}
+	//
+	int h = ScreenY() * AIM_RELOAD_H / 1080;
+	if( h < 3 )
+		h = 3;
+	AimArmorCoolBg = CreateAimCoolBg( cx, cy, iWidth );
+	AimArmorCoolBar = CreateSprite( AIM_RELOAD_VID, cx, cy + AIM_DIGIT_Z, AIM_DIGIT_Z, dir );
+	if( AimArmorCoolBar )
+	{
+		Action( AimArmorCoolBar, ACT_SET_SCALE, iWidth * 1000 / 39, h * 1000 / 6, 1000 );
+		AimArmorCoolX = cx;
+		AimArmorCoolY = cy;
+		AimArmorCoolDir = dir;
+		AimArmorCoolW = iWidth;
+	}
+}
+
+//------------------------------------------------------------------------------------------
+//销毁生命下方的冷却槽（iIdx：0=吸血鬼回血，1=自愈）
+DestroyAimCoolBar( int iIdx )
+{
+	if( AimCoolBar[ iIdx ] )
+		Destroy( AimCoolBar[ iIdx ] );
+	AimCoolBar[ iIdx ] = 0;
+	if( AimCoolBg[ iIdx ] )
+		Destroy( AimCoolBg[ iIdx ] );
+	AimCoolBg[ iIdx ] = 0;
+	AimCoolX[ iIdx ] = -99999;
+	AimCoolY[ iIdx ] = -99999;
+	AimCoolDir[ iIdx ] = -1;
+	AimCoolW[ iIdx ] = 0;
+}
+
+//销毁全部
+DestroyAimCoolBars()
+{
+	DestroyAimCoolBar( 0 );
+	DestroyAimCoolBar( 1 );
+	DestroyAimCoolBar( 2 );
+	DestroyAimCoolBar( 3 );
+	DestroyAimCoolBar( 4 );
+	DestroyAimCoolBar( 5 );
+	DestroyAimCoolBar( 6 );
+}
+
+//------------------------------------------------------------------------------------------
+//生命下方的冷却槽：iPercent < 0 表示隐藏；(cx,cy) 为精灵中心，iWidth 总长度
+DrawAimCoolBar( int iIdx, int cx, int cy, int iWidth, int iPercent )
+{
+	if( iPercent < 0 )
+	{
+		DestroyAimCoolBar( iIdx );
+		return;
+	}
+	//
+	if( iPercent > 100 )
+		iPercent = 100;
+	if( iWidth < 20 )
+		iWidth = 20;
+	int noDir = GetVidData( AIM_RELOAD_VID, VID_NO_DIR ) - 1;
+	if( noDir < 1 )
+		noDir = 1;
+	int frame = noDir * iPercent / 100;
+	if( frame < 1 )
+		frame = 1;
+	int dir = Call_ii( EXT_GETABSDIR, AIM_RELOAD_VID, frame );
+	//
+	if( AimCoolBar[ iIdx ] )
+	{
+		if( AimCoolX[ iIdx ] != cx || AimCoolY[ iIdx ] != cy )
+		{
+			int deltaX = cx - AimCoolX[ iIdx ];
+			int deltaY = cy - AimCoolY[ iIdx ];
+			Action( AimCoolBar[ iIdx ], ACT_CHANGE_COOR, GetX( AimCoolBar[ iIdx ] ) + deltaX,
+				GetY( AimCoolBar[ iIdx ] ) + deltaY, GetZ( AimCoolBar[ iIdx ] ) );
+			if( AimCoolBg[ iIdx ] )
+				Action( AimCoolBg[ iIdx ], ACT_CHANGE_COOR, GetX( AimCoolBg[ iIdx ] ) + deltaX,
+					GetY( AimCoolBg[ iIdx ] ) + deltaY, GetZ( AimCoolBg[ iIdx ] ) );
+			AimCoolX[ iIdx ] = cx;
+			AimCoolY[ iIdx ] = cy;
+		}
+		if( AimCoolW[ iIdx ] != iWidth )
+		{
+			int h = ScreenY() * AIM_RELOAD_H / 1080;
+			if( h < 3 )
+				h = 3;
+			Action( AimCoolBar[ iIdx ], ACT_SET_SCALE, iWidth * 1000 / 39, h * 1000 / 6, 1000 );
+			SetAimCoolBgScale( AimCoolBg[ iIdx ], iWidth );
+			AimCoolW[ iIdx ] = iWidth;
+		}
+		if( AimCoolDir[ iIdx ] != dir )
+		{
+			Action( AimCoolBar[ iIdx ], ACT_CHANGE_DIRECTION, dir );
+			AimCoolDir[ iIdx ] = dir;
+		}
+		if( !AimCoolBg[ iIdx ] )
+			AimCoolBg[ iIdx ] = CreateAimCoolBg( cx, cy, iWidth );
+		return;
+	}
+	//
+	int h = ScreenY() * AIM_RELOAD_H / 1080;
+	if( h < 3 )
+		h = 3;
+	AimCoolBg[ iIdx ] = CreateAimCoolBg( cx, cy, iWidth );
+	AimCoolBar[ iIdx ] = CreateSprite( AIM_RELOAD_VID, cx, cy + AIM_DIGIT_Z, AIM_DIGIT_Z, dir );
+	if( AimCoolBar[ iIdx ] )
+	{
+		Action( AimCoolBar[ iIdx ], ACT_SET_SCALE, iWidth * 1000 / 39, h * 1000 / 6, 1000 );
+		AimCoolX[ iIdx ] = cx;
+		AimCoolY[ iIdx ] = cy;
+		AimCoolDir[ iIdx ] = dir;
+		AimCoolW[ iIdx ] = iWidth;
+	}
+}
+
+//------------------------------------------------------------------------------------------
+// 在屏幕坐标 (cx, cy) 创建换弹槽：底槽（压暗）+ 填充（按进度取帧）
+CreateAimReloadBar( int cx, int cy, int iStep )
+{
+	RemoveAimReloadBar();
+	//
+	int w = ScreenY() * AIM_RELOAD_W / 1080;
+	int h = ScreenY() * AIM_RELOAD_H / 1080;
+	if( w < 20 )
+		w = 20;
+	if( h < 3 )
+		h = 3;
+	int sx = w * 1000 / 39;	//733 原始尺寸 39x6
+	int sy = h * 1000 / 6;
+	//
+	//733 的取帧方式与 SetAmmoBar 一致：按方向总数换算
+	int noDir = GetVidData( AIM_RELOAD_VID, VID_NO_DIR ) - 1;
+	if( noDir < 1 )
+		noDir = 1;
+	//
+	AimReloadBar[0] = CreateSprite( AIM_RELOAD_VID, cx, cy + AIM_DIGIT_Z, AIM_DIGIT_Z,
+		Call_ii( EXT_GETABSDIR, AIM_RELOAD_VID, noDir ) );
+	if( AimReloadBar[0] )
+	{
+		Action( AimReloadBar[0], ACT_SET_SCALE, sx, sy, 1000 );
+		Action( AimReloadBar[0], ACT_SET_GAMMA, GammaEncodeToDword( -70, -210, -210 ) );
+	}
+	//
+	int frame = noDir * iStep / AIM_RELOAD_STEPS;
+	if( frame < 1 )
+		frame = 1;
+	AimReloadBar[1] = CreateSprite( AIM_RELOAD_VID, cx, cy + AIM_DIGIT_Z, AIM_DIGIT_Z,
+		Call_ii( EXT_GETABSDIR, AIM_RELOAD_VID, frame ) );
+	if( AimReloadBar[1] )
+		Action( AimReloadBar[1], ACT_SET_SCALE, sx, sy, 1000 );
+	//
+	AimReloadStep = iStep;
+	AimReloadX = cx;
+	AimReloadY = cy;
+}
+
+//------------------------------------------------------------------------------------------
+// iStep < 0 表示不在换弹（隐藏）；leftX 为弹匣数字的左边缘
+DrawAimReloadBar( int leftX, int my, int iStep )
+{
+	if( iStep < 0 )
+	{
+		RemoveAimReloadBar();
+		return;
+	}
+	int barW = ScreenY() * AIM_RELOAD_W / 1080;
+	//准星高度就是弹匣数量与总弹药量的垂直中点，左边缘仍与弹匣数字对齐
+	int cx = leftX + barW / 2;
+	int cy = my;
+	//
+	//进度没变时只更新坐标，避免跟随准星时销毁重建
+	if( AimReloadBar[0] && AimReloadBar[1] && AimReloadStep == iStep )
+	{
+		if( AimReloadX != cx || AimReloadY != cy )
+		{
+			int deltaX = cx - AimReloadX;
+			int deltaY = cy - AimReloadY;
+			Action( AimReloadBar[0], ACT_CHANGE_COOR, GetX( AimReloadBar[0] ) + deltaX, GetY( AimReloadBar[0] ) + deltaY, GetZ( AimReloadBar[0] ) );
+			Action( AimReloadBar[1], ACT_CHANGE_COOR, GetX( AimReloadBar[1] ) + deltaX, GetY( AimReloadBar[1] ) + deltaY, GetZ( AimReloadBar[1] ) );
+			AimReloadX = cx;
+			AimReloadY = cy;
+		}
+		return;
+	}
+	CreateAimReloadBar( cx, cy, iStep );
+}
+
+//------------------------------------------------------------------------------------------
+DrawAimHud()
+{
+	if( !GetValI( "AimHudEnabled", 1 ) || !StateBar || !Flagman( giCurArmy ) )
+	{
+		DestroyAimHudDigits();
+		return;
+	}
+	//
+	//当前武器弹药条索引跟踪：开火时哪条下降，哪条就是当前武器对应的弹药条
+	//（状态存在 common_defs 的全局数组 giAimAmmoBar* 里，保证跨帧保持）
+	//
+	//简化准心UI：隐藏“生命/护甲/弹匣/备弹”文字，只保留数字
+	int aimSimple = GetValI( "AimHudSimple", 0 );
+	//
+	//按 1024 基准缩放偏移量，适配不同分辨率
+	int scrScale = ScreenX() * 100 / 1024;
+	if( scrScale < 50 )
+		scrScale = 50;
+	if( scrScale > 300 )
+		scrScale = 300;
+	int dx = 40 * scrScale / 100;
+	int dy = 48 * scrScale / 100;
+	//准心UI整体下移，横向位置仍与准星对齐
+	int uiDownY = 40 * ScreenY() / 1080;
+	int rawX = GetInputAction( IA_SCREEN_MOUSE_X );
+	int rawY = GetInputAction( IA_SCREEN_MOUSE_Y ) + uiDownY;
+	//直接使用原始鼠标坐标，不做速度预测，避免逐帧位移噪声导致的抖动
+	int mx = rawX;
+	int my = rawY;
+	//
+	//血量
+	int hp = 0;
+	int hpPct = 0;
+	if( IsCharacter( Flagman( giCurArmy ) ) )
+	{
+		hp = SendCommand( EXT_GETSKILL, CurHeroID, RPGHERO__HP );
+		hpPct = SendCommand( EXT_GETSKILL, CurHeroID, RPGHERO_HPPERCENT ) / 10;
+	}
+	else
+	{
+		int MaxHp = GetVidData( GetVid( Flagman( giCurArmy ) ), VID_MAXHP );
+		if( SendCommand( EXT_GETSURVIVEMODE ) && GetVid( Flagman( giCurArmy ) ) == SURVIVE_JEEP_VID )
+			MaxHp = SURVIVE_JEEP_HP;
+		#ifdef Z_GUN_STAND
+			MaxHp = GetVidData( GetVid( Flagman( giCurArmy ) ), VID_MAXHP0 );
+		#endif
+		if( MaxHp )
+		{
+			hp = Action( Flagman( giCurArmy ), ACT_GET_HP );
+			hpPct = hp * 100 / MaxHp;
+		}
+	}
+	//
+	//护甲耐久值，与原护甲栏数值一致，但不显示百分号
+	int armorId = SendCommandA( -1, EXT_GETARMORID );
+	int armorHp = SendCommand( EXT_GETSKILL, armorId, RPGARMOR_HP );
+	armorHp = ( armorHp + 999 ) / 1000;
+	if( armorHp < 0 )
+		armorHp = 0;
+	int armorColor = 3;	//51~60 帧为蓝色
+	if( armorHp < 15 )	//耐久低于 15% 时，护甲文字和数值一起变红
+		armorColor = 2;
+	bool bShowArmor = armorId != 0;
+	//护甲耐久归零后闪烁提示
+	int armorBlink = ProcessAimArmorBlink( armorHp, bShowArmor );
+	//
+	//弹匣量 = 弹匣容量 - 上次装弹后已射出数
+	int wpn = CurWeapon[ giCurArmy ];
+	int clip = 0;
+	int volley = 0;
+	if( wpn )
+	{
+		clip = SendCommand( EXT_GETSKILL, wpn, RPGWEAPON_CLIP );
+		volley = SendCommand( EXT_GETSKILL, wpn, RPGWEAPON_VOLLEY );
+	}
+	int mag = clip - volley;
+	if( mag < 0 )
+		mag = 0;
+	//
+	//总弹药量
+	int total = SendCommand( EXT_GETSKILL, CurHeroID, RPGHERO_CURAMMOCNT );
+	//
+	//乘坐载具：弹匣和备弹行都隐藏
+	bool bInCar = !IsCharacter( Flagman( giCurArmy ) );
+	//
+	bool bShowAmmo = true;
+	if( bInCar || !wpn || clip <= 0 || total <= 0 || total == 999999 )
+		bShowAmmo = false;
+	//
+	//弹匣数为 1 时隐藏弹匣数字（换弹槽随之一并隐藏）；
+	//白名单：SVD3(子弹356) / ioncannon_v4(子弹3430) / 单发火箭筒(113/139/222/236/238) 弹匣为 1 也照常显示；
+	//黑名单：craft_v5(406) / volcano3_v4(308) / SVD4(3431) 无论弹匣大小都隐藏
+	bool bShowMag = true;
+	if( !bShowAmmo )
+		bShowMag = false;
+	else
+	{
+		int bulletVid = SendCommand( EXT_GETSKILL, wpn, RPGWEAPON_BULLETVID );
+		if( bulletVid == 406 || bulletVid == 308 || bulletVid == 3431 )
+			bShowMag = false;
+		else if( clip <= 1 && bulletVid != 356 && bulletVid != 3430
+			&& bulletVid != 113 && bulletVid != 139 && bulletVid != 222
+			&& bulletVid != 236 && bulletVid != 238 )
+			bShowMag = false;
+	}
+	//
+	//换弹进度（0~RPG_BASE_HP）：有弹匣数字时显示换弹槽
+	bool bShowReloadBar = bShowMag;
+	int reloadProgress = 0;
+	bool bReloading = false;
+	if( bShowReloadBar )
+	{
+		reloadProgress = SendCommandA( -1, EXT_GETRELOADBARDIR );
+		if( reloadProgress > 0 && reloadProgress < RPG_BASE_HP )
+			bReloading = true;
+	}
+	int reloadStep = -1;
+	if( bReloading )
+	{
+		reloadStep = 1 + reloadProgress * ( AIM_RELOAD_STEPS - 1 ) / RPG_BASE_HP;
+		if( reloadStep > AIM_RELOAD_STEPS )
+			reloadStep = AIM_RELOAD_STEPS;
+	}
+	//
+	//换弹期间保持换弹前的弹匣数：引擎在按下换弹时会立刻把 volley 归零，
+	//所以只要检测到"同一把枪、弹匣数跳到满"，就锁住上一帧显示的数字
+	int nowTime = GetTime();
+	if( bShowMag && AimMagHold < 0 && AimLastMag >= 0 && clip == AimLastClip && mag > AimLastMag && mag >= clip )
+	{
+		AimMagHold = AimLastMag;
+		//打到最后一发时引擎在同一帧清零并开始换弹，0 来不及渲染，这里补显示 0
+		if( AimMagHold == 1 )
+			AimMagHold = 0;
+		AimMagJumpTime = nowTime;
+	}
+	if( bShowMag && bReloading )
+	{
+		if( AimReloadStartTotal < 0 )
+			AimReloadStartTotal = total;	//记录换弹开始时的总弹量
+		if( AimMagHold < 0 )
+		{
+			if( AimLastMag >= 0 )
+				AimMagHold = AimLastMag;
+			else
+				AimMagHold = mag;
+		}
+		AimMagJumpTime = nowTime;	//换弹期间持续续期
+	}
+	else if( reloadProgress >= RPG_BASE_HP || ( AimMagHold >= 0 && nowTime - AimMagJumpTime > 400 ) )
+	{
+		//换弹完成或超时：解锁弹匣显示（低弹药虚标修正已在前面每帧处理）
+		AimReloadStartTotal = -1;
+		AimMagHold = -1;
+	}
+	//
+	//单发弹匣武器（SVD3 356 / ioncannon_v4 3430 / 单发火箭筒 113/139/222/236/238）开火后的整个换弹过程都显示 0
+	if( bShowMag && bReloading && clip == 1 )
+	{
+		int bulletVid = SendCommand( EXT_GETSKILL, wpn, RPGWEAPON_BULLETVID );
+		if( bulletVid == 356 || bulletVid == 3430
+			|| bulletVid == 113 || bulletVid == 139 || bulletVid == 222
+			|| bulletVid == 236 || bulletVid == 238 )
+			AimMagHold = 0;
+	}
+	//
+	//低弹药弹匣虚标修正：引擎在低弹药换弹时把 volley 设为 0，导致 mag=clip 虚高。
+	//检查 mag 是否超过备弹能支持的数量（total/ammoUse），超过则修正。
+	//注意：换弹期间（bReloading）不修正，保持换弹前/0 的显示
+	if( clip > 0 && !bReloading && total < 999999 )
+	{
+		int ammoUse = SendCommand( EXT_GETSKILL, wpn, RPGWEAPON_AMMOUSE );
+		if( ammoUse < 1 )
+			ammoUse = 1;
+		int maxMag = total / ammoUse;	//备弹能支持的最大弹匣数
+		if( mag > maxMag )
+			mag = maxMag;
+	}
+	//
+	if( AimMagHold >= 0 )
+		mag = AimMagHold;
+	AimLastClip = clip;
+	//
+	int magPct = 0;
+	int totalPct = 0;
+	if( bShowAmmo )
+	{
+		magPct = mag * 100 / clip;
+		//总弹药百分比：定位当前武器对应的那条弹药条
+		//开火时该条下降；同时反推该类型的弹药上限，换武器后可用"弹药数匹配"立即定位
+		int d0 = SendCommand( EXT_GETSKILL, CurHeroID, RPGHERO_GETAMMO1DIR );
+		int d1 = SendCommand( EXT_GETSKILL, CurHeroID, RPGHERO_GETAMMO2DIR );
+		int d2 = SendCommand( EXT_GETSKILL, CurHeroID, RPGHERO_GETAMMO3DIR );
+		int d3 = SendCommand( EXT_GETSKILL, CurHeroID, RPGHERO_GETAMMO4DIR );
+		int d4 = SendCommand( EXT_GETSKILL, CurHeroID, RPGHERO_GETAMMO5DIR );
+		int iDirs[ 5 ];
+		iDirs[ 0 ] = d0;
+		iDirs[ 1 ] = d1;
+		iDirs[ 2 ] = d2;
+		iDirs[ 3 ] = d3;
+		iDirs[ 4 ] = d4;
+		int iCaps[ 5 ];
+		iCaps[ 0 ] = giAimAmmoCap0[ giCurArmy ];
+		iCaps[ 1 ] = giAimAmmoCap1[ giCurArmy ];
+		iCaps[ 2 ] = giAimAmmoCap2[ giCurArmy ];
+		iCaps[ 3 ] = giAimAmmoCap3[ giCurArmy ];
+		iCaps[ 4 ] = giAimAmmoCap4[ giCurArmy ];
+		//开火检测：哪条下降，哪条就是当前武器条
+		int iJustFired = -1;
+		if( giAimAmmoBarInit[ giCurArmy ] )
+		{
+			if( d0 >= 0 && d0 < giAimAmmoBarLast0[ giCurArmy ] )
+			{
+				giAimAmmoBarIdx[ giCurArmy ] = 0;
+				iJustFired = 0;
+			}
+			if( d1 >= 0 && d1 < giAimAmmoBarLast1[ giCurArmy ] )
+			{
+				giAimAmmoBarIdx[ giCurArmy ] = 1;
+				iJustFired = 1;
+			}
+			if( d2 >= 0 && d2 < giAimAmmoBarLast2[ giCurArmy ] )
+			{
+				giAimAmmoBarIdx[ giCurArmy ] = 2;
+				iJustFired = 2;
+			}
+			if( d3 >= 0 && d3 < giAimAmmoBarLast3[ giCurArmy ] )
+			{
+				giAimAmmoBarIdx[ giCurArmy ] = 3;
+				iJustFired = 3;
+			}
+			if( d4 >= 0 && d4 < giAimAmmoBarLast4[ giCurArmy ] )
+			{
+				giAimAmmoBarIdx[ giCurArmy ] = 4;
+				iJustFired = 4;
+			}
+		}
+		//用刚开火那条反推该类型弹药上限并缓存
+		if( iJustFired >= 0 && iDirs[ iJustFired ] > 0 && total > 0 )
+		{
+			iCaps[ iJustFired ] = total * 1000 / iDirs[ iJustFired ];
+			giAimAmmoCap0[ giCurArmy ] = iCaps[ 0 ];
+			giAimAmmoCap1[ giCurArmy ] = iCaps[ 1 ];
+			giAimAmmoCap2[ giCurArmy ] = iCaps[ 2 ];
+			giAimAmmoCap3[ giCurArmy ] = iCaps[ 3 ];
+			giAimAmmoCap4[ giCurArmy ] = iCaps[ 4 ];
+		}
+		giAimAmmoBarLast0[ giCurArmy ] = d0;
+		giAimAmmoBarLast1[ giCurArmy ] = d1;
+		giAimAmmoBarLast2[ giCurArmy ] = d2;
+		giAimAmmoBarLast3[ giCurArmy ] = d3;
+		giAimAmmoBarLast4[ giCurArmy ] = d4;
+		giAimAmmoBarInit[ giCurArmy ] = 1;
+		//优先用"弹药数匹配"定位（换武器后立即生效，无需先开火）：取误差最小的一条
+		int iAmmoBar = -1;
+		int iAmmoLoop;
+		int iAmmoAmt;
+		int iAmmoDelta;
+		int iAmmoBest = 0;
+		for( iAmmoLoop = 0; iAmmoLoop < 5; iAmmoLoop++ )
+		{
+			if( iCaps[ iAmmoLoop ] > 0 && iDirs[ iAmmoLoop ] > 0 )
+			{
+				iAmmoAmt = iDirs[ iAmmoLoop ] * iCaps[ iAmmoLoop ] / 1000;
+				iAmmoDelta = iAmmoAmt - total;
+				if( iAmmoDelta < 0 )
+					iAmmoDelta = -iAmmoDelta;
+				if( iAmmoBar < 0 || iAmmoDelta < iAmmoBest )
+				{
+					iAmmoBest = iAmmoDelta;
+					iAmmoBar = iAmmoLoop;
+				}
+			}
+		}
+		//误差过大视为匹配失败
+		if( iAmmoBar >= 0 && iAmmoBest > 3 && iAmmoBest * 100 > total )
+			iAmmoBar = -1;
+		//匹配不到时用跟踪结果兜底
+		if( iAmmoBar < 0 )
+			iAmmoBar = giAimAmmoBarIdx[ giCurArmy ];
+		if( total <= 0 )
+			totalPct = 0;
+		else if( iAmmoBar >= 0 && iAmmoBar < 5 )
+			totalPct = iDirs[ iAmmoBar ] / 10;
+		else
+			totalPct = SendCommandA( -1, EXT_GETCURAMMOBARDIR, 0 ) / 10;
+	}
+	//
+	int hpColor = AimHudColorFrame( hpPct );
+	//弹匣颜色与左下角弹药槽一致：>=50% 蓝，21%~49% 橙，<21% 红
+	int magColor = 3;
+	if( magPct >= 50 )
+		magColor = 3;
+	else if( magPct >= 21 )
+		magColor = 1;
+	else
+		magColor = 2;
+	//换弹期间弹匣数字固定显示红色
+	if( AimMagHold >= 0 )
+		magColor = 2;
+	//总弹药颜色与左下角弹药槽一致：>=50% 蓝，21%~49% 橙，<21% 红
+	int totalColor = 3;
+	if( totalPct >= 50 )
+		totalColor = 3;
+	else if( totalPct >= 21 )
+		totalColor = 1;
+	else
+		totalColor = 2;
+	//
+	int iFlags = 0;
+	if( bShowMag )
+		iFlags = iFlags + 1;
+	if( bShowAmmo )
+		iFlags = iFlags + 2;
+	if( bShowArmor )
+		iFlags = iFlags + 4;
+	if( aimSimple )
+		iFlags = iFlags + 8;
+	//
+	int iColorCode = hpColor * 100 + magColor * 10 + totalColor;
+	//
+	//按 1080p 为基准缩放（只跟屏幕高度有关，可放在重建判断之前）
+	AimHudScale = ScreenY() * AIM_DIGIT_BASE_SCALE / 1080;
+	if( AimHudScale < 245 )
+		AimHudScale = 245;
+	if( AimHudScale > 8000 )
+		AimHudScale = 8000;
+	//字距比字形宽度小，字形左右本来就有留白
+	AimHudCellW = AIM_DIGIT_CELLW * AimHudScale / 1000;
+	AimHudCellH = AIM_DIGIT_CELLH * AimHudScale / 1000;
+	AimHudAdvW = AimHudCellW * AIM_DIGIT_SPACING / 100;
+	AimLabelAdvW = AimHudCellW * AIM_LABEL_SPACING / 100;
+	//
+	//四行竖排：生命 / 护甲 / 弹匣 / 备弹，整体位于准星右侧
+	//行距按字形实际可见高度计算：字格上下有大量留白，用整格高度会把行拉得很开
+	int glyphH = AimHudCellH * 44 / 100;	//可见字形高度（约为字格的 44%）
+	int barH = ScreenY() * AIM_RELOAD_H / 1080;
+	if( barH < 3 )
+		barH = 3;
+	int rowGap = glyphH + barH + 8;	//字形 + 一条槽 + 上下留白（槽与文字留出描边距离）
+	int rowHpY = my - dy / 2;
+	int rowArmorY = rowHpY + rowGap;
+	//没有护甲时不留空行，弹匣/备弹整体上移；获得护甲后再下移让位
+	int rowMagY = rowArmorY;
+	if( bShowArmor )
+		rowMagY = rowArmorY + rowGap;
+	int rowTotalY = rowMagY;
+	if( bShowMag )
+		rowTotalY = rowMagY + rowGap;
+	//标签左边缘固定，数字在标签右侧留出约半个字宽的间距
+	int lab1X = mx + dx + AimHudCellW / 2;
+	int lab2X = lab1X + AimLabelAdvW;
+	int numX = lab2X + AimHudCellW;
+	//换弹槽：位于弹匣行与备弹行中间；左边缘与“弹匣”文字左边缘对齐
+	int magLeftX = numX;
+	if( !aimSimple )
+		magLeftX = lab1X - AimHudCellW / 2;
+	DrawAimReloadBar( magLeftX, rowMagY + rowGap / 2, reloadStep );
+	//护甲恢复冷却槽：在护甲数值下方，左边缘与“护”字对齐
+	int coolPercent = -1;
+	int partialDelay = ArmorExpertDelayMs();
+	if( bShowArmor )
+	{
+		if( g_iArmorRegenState == 1 )
+		{
+			//归零后等待（与无伤等待同步）：显示等待进度
+			int iWait = GetTime() - g_iArmorRegenTime;
+			if( iWait < 0 )
+				iWait = 0;
+			if( iWait > partialDelay )
+				iWait = partialDelay;
+			coolPercent = iWait * 100 / partialDelay;
+		}
+		else if( g_iArmorRegenState == 2 )
+		{
+			//恢复 CD 中：显示恢复进度
+			coolPercent = 0;
+			if( g_iArmorRegenTotal > 0 )
+				coolPercent = g_iArmorRegenElapsed * 100 / g_iArmorRegenTotal;
+			if( coolPercent > 100 )
+				coolPercent = 100;
+			// 护甲数值已显示满时，槽也视为跑完，避免“数值满、槽未满”
+			if( armorHp >= 100 )
+				coolPercent = 100;
+		}
+		else if( g_iArmorRegenState == 3 )
+		{
+			//恢复中受伤：显示未受伤等待 CD 进度，跑完后自动切回恢复 CD 槽
+			int iWait = GetTime() - g_iArmorRegenChangeTime;
+			if( iWait < 0 )
+				iWait = 0;
+			if( iWait > partialDelay )
+				iWait = partialDelay;
+			coolPercent = iWait * 100 / partialDelay;
+		}
+		else if( armorHp > 0 && armorHp < 100 )
+		{
+			//无伤等待阶段：显示进入恢复前的 CD 进度
+			int iWait = GetTime() - g_iArmorRegenChangeTime;
+			if( iWait < 0 )
+				iWait = 0;
+			if( iWait > partialDelay )
+				iWait = partialDelay;
+			coolPercent = iWait * 100 / partialDelay;
+		}
+	}
+	int coolLeftX = numX;
+	if( !aimSimple )
+		coolLeftX = lab1X - AimHudCellW / 2;	//“护”字左边缘作为槽的起点
+	int coolY = rowArmorY + glyphH / 2 + 6 + barH / 2;
+	int coolW = ScreenY() * AIM_RELOAD_W / 1080;
+	DrawAimArmorCoolBar( coolLeftX + coolW / 2, coolY, coolW, coolPercent );
+	//
+	//吸血鬼回血冷却槽：在生命数值下方，左边缘与“生”字对齐
+	int vampPercent = -1;
+	int perkVamp = SendCommand( EXT_GETSKILL, CurHeroID, RPGHERO_PERK_VAMPIRE );
+	if( giVampireCoolStart > 0 && perkVamp > 0 )
+	{
+		int vampTotal = VampireCoolMs( perkVamp );
+		int vampElapsed = GetTime() - giVampireCoolStart;
+		if( vampElapsed >= 0 && vampElapsed < vampTotal )
+			vampPercent = vampElapsed * 100 / vampTotal;
+	}
+	int vampLeftX = numX;
+	if( !aimSimple )
+		vampLeftX = lab1X - AimHudCellW / 2;	//“生”字左边缘作为槽的起点
+	int vampY = rowHpY + glyphH / 2 + 6 + barH / 2;
+	DrawAimCoolBar( 0, vampLeftX + coolW / 2, vampY, coolW, vampPercent );
+	//
+	//自愈天赋：冷却中显示平静进度，激活回血后显示血量进度
+	int healPercent = -1;
+	int perkHeal = SendCommand( EXT_GETSKILL, CurHeroID, RPGHERO_PERK_HEALING );
+	int healFixLeft = HealFixRemaining( CurHeroID );
+	int shieldFixLeft = ShieldFixRemaining( CurHeroID );
+	int eduFixLeft = EduFixRemaining( CurHeroID );
+	int shopFixLeft = ShopFixRemaining( CurHeroID );
+	int eagleFixLeft = EagleFixRemaining( CurHeroID );
+	int gunFixLeft = GunFixRemaining( CurHeroID );
+	//G 键强化次数：只显示点数严格最高的那个天赋的剩余次数
+	int gskillLeft = AimGSkillLeft( healFixLeft, shieldFixLeft, eduFixLeft, shopFixLeft, eagleFixLeft, gunFixLeft );
+	if( perkHeal > 0 && hpPct < 100 )
+	{
+		int healTotal = HealCoolMs( perkHeal );
+		int healIdle = GetTime() - giHealIdleStart;
+		if( healIdle >= 0 && healIdle < healTotal )
+			healPercent = healIdle * 100 / healTotal;
+		else
+			healPercent = hpPct;
+	}
+	int healBarH = ScreenY() * AIM_RELOAD_H / 1080;
+	if( healBarH < 3 )
+		healBarH = 3;
+	//两条槽同时出现时才往下错开，只有一条时贴着生命行
+	int healY = vampY;
+	if( vampPercent >= 0 )
+		healY = vampY + healBarH + 1;
+	DrawAimCoolBar( 1, vampLeftX + coolW / 2, healY, coolW, healPercent );
+	//
+	//鹰眼洞察：准心正下方的冷却槽，仅在箭头 1000 范围内或爆发中显示
+	int eaglePercent = -1;
+	int perkEagle = SendCommand( EXT_GETSKILL, CurHeroID, RPGHERO_PERK_SECRETSVISION );
+	if( perkEagle > 0 && ( giEagleInRange || giEagleBurstCount > 0 ) )
+	{
+		if( giEagleBurstCount > 0 )
+		{
+			int eagleBurstElapsed = GetTime() - giEagleBurstStart;
+			if( eagleBurstElapsed >= 0 && eagleBurstElapsed < 5000 )
+				eaglePercent = eagleBurstElapsed * 100 / 5000;
+		}
+		else if( giEagleCoolStart > 0 )
+		{
+			int eagleCoolTotal = EagleCoolMs( perkEagle );
+			int eagleCoolElapsed = GetTime() - giEagleCoolStart;
+			if( eagleCoolElapsed >= 0 && eagleCoolElapsed < eagleCoolTotal )
+				eaglePercent = eagleCoolElapsed * 100 / eagleCoolTotal;
+		}
+	}
+	//CD槽紧贴准心正下方一点点，不再跟随右侧数值行
+	int eagleBarY = my - uiDownY + 30 * ScreenY() / 1080;
+	DrawAimCoolBar( 2, mx, eagleBarY, coolW, eaglePercent );
+	//
+	//急救护罩：准心下方显示 12 秒无敌进度，与鹰眼槽同时出现时往下错开一行
+	int shieldPercent = -1;
+	if( g_iShieldFixStart > 0 )
+	{
+		int shieldElapsed = GetTime() - g_iShieldFixStart;
+		if( shieldElapsed >= 0 && shieldElapsed < 12000 )
+			shieldPercent = shieldElapsed * 100 / 12000;
+		else
+			g_iShieldFixStart = 0;
+	}
+	int shieldBarY = eagleBarY;
+	if( eaglePercent >= 0 )
+		shieldBarY = eagleBarY + healBarH + 2;
+	DrawAimCoolBar( 3, mx, shieldBarY, coolW, shieldPercent );
+	//
+	//经验大师：5 分钟经验加成的剩余进度，排在护罩槽下方
+	int eduPercent = -1;
+	if( giEduBuffStart > 0 )
+	{
+		int eduElapsed = GetTime() - giEduBuffStart;
+		if( eduElapsed >= 0 && eduElapsed < 300000 )
+			eduPercent = eduElapsed * 100 / 300000;
+	}
+	int eduBarY = shieldBarY;
+	if( shieldPercent >= 0 )
+		eduBarY = shieldBarY + healBarH + 2;
+	DrawAimCoolBar( 4, mx, eduBarY, coolW, eduPercent );
+	//
+	//秘藏猎人：10 分钟强化的剩余进度，排在经验加成槽下方
+	int eagleBuffPercent = -1;
+	if( giEagleBuffStart > 0 )
+	{
+		int eagleElapsed = GetTime() - giEagleBuffStart;
+		if( eagleElapsed >= 0 && eagleElapsed < 600000 )
+			eagleBuffPercent = eagleElapsed * 100 / 600000;
+		else if( eagleElapsed < 0 )
+			giEagleBuffStart = GetTime();	//换地图后 GetTime 回退：续期而非清零
+		else
+			giEagleBuffStart = 0;
+	}
+	int eagleBarY2 = eduBarY;
+	if( eduPercent >= 0 )
+		eagleBarY2 = eduBarY + healBarH + 2;
+	DrawAimCoolBar( 5, mx, eagleBarY2, coolW, eagleBuffPercent );
+	//
+	//枪械专家：20 秒子弹时间的剩余进度，排在秘藏猎人槽下方
+	int gunBuffPercent = -1;
+	if( g_iGunSlowStart > 0 )
+	{
+		int gunElapsed = GetTime() - g_iGunSlowStart;
+		if( gunElapsed >= 0 && gunElapsed < GUNSLOW_MS )
+			gunBuffPercent = gunElapsed * 100 / GUNSLOW_MS;
+		else
+		{
+			GunSlowRestore();
+			g_iGunSlowStart = 0;
+		}
+	}
+	int gunBarY = eagleBarY2;
+	if( eagleBuffPercent >= 0 )
+		gunBarY = eagleBarY2 + healBarH + 2;
+	DrawAimCoolBar( 6, mx, gunBarY, coolW, gunBuffPercent );
+	//
+	//数值没变时，已有数字直接跟随准星移动，不再销毁重建
+	if( hp == AimLastHp && armorHp == AimLastArmor && mag == AimLastMag && total == AimLastTotal
+		&& iColorCode == AimLastColor && iFlags == AimLastFlags && healFixLeft == AimLastHealFix
+		&& shieldFixLeft == AimLastShieldFix && eduFixLeft == AimLastEduFix
+		&& shopFixLeft == AimLastShopFix && eagleFixLeft == AimLastEagleFix
+		&& gunFixLeft == AimLastGunFix
+		&& gskillLeft == AimLastGSkill )
+	{
+		if( mx != AimLastX || my != AimLastY )
+		{
+			int deltaX = mx - AimLastX;
+			int deltaY = my - AimLastY;
+			int i;
+			for( i = 0; i < AimDigitCnt; i++ )
+			{
+				AimDigitX[i] += deltaX;
+				AimDigitY[i] += deltaY;
+				if( AimDigits[i] )
+					Action( AimDigits[i], ACT_CHANGE_COOR, GetX( AimDigits[i] ) + deltaX, GetY( AimDigits[i] ) + deltaY, GetZ( AimDigits[i] ) );
+			}
+			AimLastX = mx;
+			AimLastY = my;
+		}
+		if( bShowArmor && armorBlink >= 0 )
+			SetAimArmorVisible( armorBlink );
+		return;
+	}
+	//
+	AimLastX = mx;
+	AimLastY = my;
+	AimLastHp = hp;
+	AimLastArmor = armorHp;
+	AimLastMag = mag;
+	AimLastTotal = total;
+	AimLastColor = iColorCode;
+	AimLastFlags = iFlags;
+	AimLastHealFix = healFixLeft;
+	AimLastShieldFix = shieldFixLeft;
+	AimLastEduFix = eduFixLeft;
+	AimLastShopFix = shopFixLeft;
+	AimLastEagleFix = eagleFixLeft;
+	AimLastGunFix = gunFixLeft;
+	AimLastGSkill = gskillLeft;
+	//
+	RemoveAimHudSprites();
+	//
+	//四行竖排：生命 / 护甲 / 弹匣 / 备弹；标签统一在数字左侧
+	//血量：第一行，5 位，与“生命”同步变色
+	DrawAimNumber( hp, AIM_HP_SLOTS, hpColor, numX, rowHpY, false );
+	if( !aimSimple )
+	{
+		DrawAimGlyph( 10, hpColor, lab1X, rowHpY );
+		DrawAimGlyph( 11, hpColor, lab2X, rowHpY );
+	}
+	//G 键强化：生命上方一行“G键强化X次”，只显示主导天赋的剩余次数
+	//3 次绿色，2 次橙色（绿字偏色），1 次红色；简化 UI 时只保留数字
+	if( gskillLeft > 0 )
+	{
+		int gitColor = 0;	//0 绿，1 橙，2 红（字形与数字共用同一套颜色）
+		if( gskillLeft == 1 )
+			gitColor = 2;
+		else if( gskillLeft == 2 )
+			gitColor = 1;
+		int gitY = rowHpY - rowGap;	//与其它行保持同样的行距
+		if( !aimSimple )
+		{
+			int c0 = lab1X;
+			int c1 = c0 + AimLabelAdvW;
+			int c2 = c1 + AimLabelAdvW;
+			int c3 = c2 + AimLabelAdvW;
+			DrawAimGSkillGlyph( 0, gitColor, c0, gitY );	//G
+			DrawAimGSkillGlyph( 1, gitColor, c1, gitY );	//键
+			DrawAimGSkillGlyph( 2, gitColor, c2, gitY );	//强
+			DrawAimGSkillGlyph( 3, gitColor, c3, gitY );	//化
+			int gitNumX = c3 + AimLabelAdvW;	//数字字格左边缘
+			DrawAimNumber( gskillLeft, 1, gitColor, gitNumX, gitY, false );
+			DrawAimGSkillGlyph( 4, gitColor, gitNumX + AimHudCellW / 2 + AimLabelAdvW, gitY );	//次
+		}
+		else
+		{
+			//简化 UI：文字全部隐藏，数字与下方各行的数字列对齐
+			DrawAimNumber( gskillLeft, 1, gitColor, numX, gitY, false );
+		}
+	}
+	//
+	//护甲：第二行；未装备护甲时隐藏，耐久低于 15% 时文字和数值变红
+	if( bShowArmor )
+	{
+		int armorFirst = AimDigitCnt;
+		DrawAimNumber( armorHp, AIM_ARMOR_SLOTS, armorColor, numX, rowArmorY, false );
+		if( !aimSimple )
+		{
+			DrawAimGlyph( 12, armorColor, lab1X, rowArmorY );
+			DrawAimGlyph( 13, armorColor, lab2X, rowArmorY );
+		}
+		AimArmorFirst = armorFirst;
+		AimArmorCount = AimDigitCnt - armorFirst;
+		//
+		if( armorBlink >= 0 )
+			SetAimArmorVisible( armorBlink );
+	}
+	//
+	//弹匣余弹：第三行，4 位；前方添加“弹匣”，换弹时同步变红
+	if( bShowMag )
+	{
+		DrawAimNumber( mag, AIM_MAG_SLOTS, magColor, numX, rowMagY, false );
+		if( !aimSimple )
+		{
+			DrawAimGlyph( 14, magColor, lab1X, rowMagY );
+			DrawAimGlyph( 15, magColor, lab2X, rowMagY );
+		}
+	}
+	//
+	//总弹药量：第四行，6 位；前方添加“备弹”，与总弹药数字同步变色
+	if( bShowAmmo )
+	{
+		DrawAimNumber( total, AIM_TOTAL_SLOTS, totalColor, numX, rowTotalY, false );
+		if( !aimSimple )
+		{
+			DrawAimGlyph( 16, totalColor, lab1X, rowTotalY );
+			DrawAimGlyph( 14, totalColor, lab2X, rowTotalY );
+		}
+	}
+}
+
+//------------------------------------------------------------------------------------------
+//天赋计时 HUD 锚点：状态栏隐藏后 WeaponSprite 可能失效，缓存最后一次位置
+static int g_iTalentHudAnchorY = -99999;
+GetTalentHudAnchorY()
+{
+	if( StateBar && WeaponSprite )
+		g_iTalentHudAnchorY = ToScreenY( GetY( WeaponSprite ), GetZ( WeaponSprite ) );
+	if( g_iTalentHudAnchorY == -99999 )
+		g_iTalentHudAnchorY = ScreenY() - 160;
+	return g_iTalentHudAnchorY;
+}
+
+ToggleStateBar()
+{
+	//天赋计时 HUD 不随状态栏隐藏，由各自函数继续刷新
+	StateBar^=1;
+	CreateStateBar();
+	if( !StateBar )
+		DestroyAimHudDigits();
+}
+
+//------------------------------------------------------------------------------------------
+// 游戏内左下角（技能 HUD 上方）：秘藏猎人隐藏点进度
+// vid 434 = ycdts.vid（40x45 带描边字形，与 438 同尺寸），每字 3 帧：0 绿 / 1 橙 / 2 红
+// 帧序：全0 属3 性6 +9 1=12 2=15 奖18 励21 隐24 藏27 点30 ：33 差36
+//       3=39 4=42 5=45 6=48 7=51 8=54 个57
+#define EAGLE_VID             434
+#define EAGLE_COLOR           0		//0 绿 1 橙 2 红
+#define EAGLE_SCALE           1000
+#define EAGLE_GLYPH_HALF      16	//首字“全”墨迹半宽（屏幕像素，40x45 字形）
+#define EAGLE_HUD_X           12	//第一行字形左边缘，与下方技能 HUD 对齐
+#define EAGLE_OFF_Y1          -230	//第一行相对武器精灵锚点的垂直偏移（整体上移一行，给金币加成留位）
+#define EAGLE_OFF_Y2          -201	//第二行
+
+// 每行 7 个字：基础帧号（+EAGLE_COLOR 得到实际帧）与到下一字的步进（屏幕像素）
+// 步进 =（前字墨宽 + 后字墨宽）/2 + 3
+static int EagleHudL1F[7] = {0, 3, 6, 9, 12, 18, 21};
+static int EagleHudL1A[7] = {35, 35, 31, 24, 28, 35, 0};
+static int EagleHudL2F[7] = {24, 27, 30, 33, 36, 0, 57};	//[5] 为动态数字
+static int EagleHudL2A[7] = {35, 35, 25, 25, 31, 31, 0};
+
+static int EagleHudT1[7] = {0,0,0,0,0,0,0};
+static int EagleHudT2[7] = {0,0,0,0,0,0,0};
+static int EagleHudLeft = -1;
+static int EagleHudPlus2 = -1;	//第一行当前显示 +1 还是 +2（G 强化期间为 +2）
+static int EagleHudColor = 0;	//文字颜色：0 绿 / 1 橙 / 2 红
+static int EagleHudLine1Color = -1;	//第一行当前使用的颜色（用于判断是否需要重建）
+static int EagleHudStateBar = -1;	//上一次的状态栏开关状态（菜单开关会 MenuRelease/MenuLoad）
+static int EagleHudMenuGenSeen = -1;	//上次看到的菜单层代数
+static int EagleHudStartX = 0;
+static int EagleHudAnchorY = -99999;	//上次使用的锚点 Y，锚点变化时整块重建
+static int EagleHudVidWarned = 0;
+static int EagleHudZ = -99999;
+
+//状态栏被 MenuRelease/MenuLoad 重建后，旧句柄全部失效，只能丢弃不能 Destroy
+ResetEagleHudHandles()
+{
+	int i;
+	for( i = 0; i < 7; i++ )
+	{
+		EagleHudT1[i] = 0;
+		EagleHudT2[i] = 0;
+	}
+	EagleHudLeft = -1;
+	EagleHudPlus2 = -1;
+	EagleHudLine1Color = -1;
+	EagleHudZ = -99999;
+}
+
+DestroyEagleHudText()
+{
+	int i;
+	for( i = 0; i < 7; i++ )
+	{
+		if( EagleHudT1[i] ) { Destroy( EagleHudT1[i] ); EagleHudT1[i] = 0; }
+		if( EagleHudT2[i] ) { Destroy( EagleHudT2[i] ); EagleHudT2[i] = 0; }
+	}
+	EagleHudLeft = -1;
+	EagleHudPlus2 = -1;
+	EagleHudLine1Color = -1;
+	EagleHudZ = -99999;
+}
+
+DestroyEagleHudLine1()
+{
+	int i;
+	for( i = 0; i < 7; i++ )
+	{
+		if( EagleHudT1[i] ) { Destroy( EagleHudT1[i] ); EagleHudT1[i] = 0; }
+	}
+}
+
+DestroyEagleHudLine2()
+{
+	int i;
+	for( i = 0; i < 7; i++ )
+	{
+		if( EagleHudT2[i] ) { Destroy( EagleHudT2[i] ); EagleHudT2[i] = 0; }
+	}
+}
+
+CreateEagleHudGlyph( int iFrame, int x, int y )
+{
+	//取状态栏菜单精灵的 z 再 +2，保证画在 HUD 底板与状态栏文字之上
+	if( EagleHudZ == -99999 )
+	{
+		int z = 0;
+		if( TextHP )       z = GetZ( TextHP );
+		if( HPArmorBack && GetZ( HPArmorBack ) > z ) z = GetZ( HPArmorBack );
+		if( ArmorSprite && GetZ( ArmorSprite ) > z ) z = GetZ( ArmorSprite );
+		EagleHudZ = z + 2;
+	}
+	//MenuCreate 的 ndir 直接使用原始帧号；EXT_GETABSDIR 返回的是 CreateSprite 用的方向值
+	int dir = iFrame + EagleHudColor;
+	int spr = MenuCreate( EAGLE_VID, dir, x, y, EagleHudZ );
+	if( spr )
+		Action( spr, ACT_SET_SCALE, EAGLE_SCALE, EAGLE_SCALE, 1000 );
+	return spr;
+}
+
+EagleHudTextTact()
+{
+	//vid 未注册时直接跳过，避免每帧刷错误
+	if( !GetVidData( EAGLE_VID, VID_EXIST ) )
+	{
+		if( !EagleHudVidWarned )
+		{
+			Log( "EagleHud: vid 434 not exist" );
+			EagleHudVidWarned = 1;
+		}
+		DestroyEagleHudText();
+		return;
+	}
+	EagleHudVidWarned = 0;
+	//状态栏菜单层被 MenuLoad 重建过（菜单开关、TAB、设置页）：旧临时字块全部失效，整行重建
+	if( EagleHudMenuGenSeen != giEagleMenuGen )
+	{
+		ResetEagleHudHandles();
+		EagleHudMenuGenSeen = giEagleMenuGen;
+	}
+	//状态栏隐藏（TAB 或菜单）时不绘制；菜单开关会重建菜单层，需丢弃旧句柄
+	if( !StateBar )
+	{
+		ResetEagleHudHandles();
+		EagleHudStateBar = 0;
+		return;
+	}
+	//菜单被 MenuRelease 后句柄会失效：用 MenuFind 验证第一行首字是否还在
+	if( EagleHudT1[0] && EagleHudLine1Color >= 0 && !MenuFind( EAGLE_VID, EagleHudLine1Color ) )
+		ResetEagleHudHandles();
+	if( StateBar != EagleHudStateBar )
+	{
+		ResetEagleHudHandles();
+		EagleHudStateBar = StateBar;
+	}
+	int hero = HeroID[0];
+	int perk = 0;
+	int cnt = 0;
+	if( hero )
+	{
+		perk = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_SECRETSVISION );
+		cnt  = SendCommand( EXT_GETSKILL, hero, RPGHERO_CanShowSurvMenu );
+	}
+	if( perk <= 0 )
+	{
+		DestroyEagleHudText();
+		return;
+	}
+	int threshold = 8;
+	if( perk >= 200 )       threshold = 4;
+	else if( perk >= 150 )  threshold = 5;
+	else if( perk >= 100 )  threshold = 6;
+	else if( perk >= 50 )   threshold = 7;
+	if( cnt < 0 ) cnt = 0;
+	if( cnt >= threshold ) cnt = cnt % threshold;
+	int left = threshold - cnt;
+	if( left < 1 ) left = 1;
+	if( left > 8 ) left = 8;
+	//颜色随还需寻找的点数变化：>=4 绿色，2~3 橙色，1 红色
+	EagleHudColor = 0;
+	if( left <= 1 )       EagleHudColor = 2;
+	else if( left <= 3 )  EagleHudColor = 1;
+	int i;
+	int x;
+	EagleHudStartX = EAGLE_HUD_X + EAGLE_GLYPH_HALF;
+	//与技能 HUD 共用同一锚点：武器面板精灵（世界坐标转屏幕像素）
+	int ay = ScreenY() - 160;
+	if( WeaponSprite )
+		ay = ToScreenY( GetY( WeaponSprite ), GetZ( WeaponSprite ) );
+	//技能/状态 HUD 未显示（未激活 G 技能）时，整块下移两行填补空白
+	if( !giJntsHudShown )
+		ay = ay + 58;
+	int ey1 = ay + EAGLE_OFF_Y1;
+	int ey2 = ay + EAGLE_OFF_Y2;
+	//锚点变化（读档/分辨率/状态栏重建）时整块重建
+	if( EagleHudAnchorY != ay )
+	{
+		DestroyEagleHudText();
+		EagleHudAnchorY = ay;
+	}
+	//秘藏猎人 G 强化期间，奖励从 +1 提升为 +2
+	int plus2 = ( giEagleBuffStart > 0 && GetTime() - giEagleBuffStart < 600000 );
+	//第一行固定文字：全属性+1奖励 / G 强化时全属性+2奖励
+	if( !EagleHudT1[0] || EagleHudPlus2 != plus2 || EagleHudLine1Color != EagleHudColor )
+	{
+		DestroyEagleHudLine1();
+		if( plus2 ) { EagleHudL1F[4] = 15; EagleHudL1A[3] = 27; EagleHudL1A[4] = 31; }	//“2”
+		else        { EagleHudL1F[4] = 12; EagleHudL1A[3] = 24; EagleHudL1A[4] = 28; }	//“1”
+		x = EagleHudStartX;
+		for( i = 0; i < 7; i++ )
+		{
+			EagleHudT1[i] = CreateEagleHudGlyph( EagleHudL1F[i], x, ey1 );
+			x += EagleHudL1A[i] * EAGLE_SCALE / 1000;
+		}
+		EagleHudPlus2 = plus2;
+		EagleHudLine1Color = EagleHudColor;
+		Log( "EagleHud: create h0=" + itoa( EagleHudT1[0] ) + " h6=" + itoa( EagleHudT1[6] ) + " plus2=" + itoa( plus2 ) + " color=" + itoa( EagleHudColor ) );
+	}
+	//第二行“隐藏点：差N个”，N 变化时重建
+	if( EagleHudLeft != left )
+	{
+		if( left == 1 )       { EagleHudL2F[5] = 12; EagleHudL2A[4] = 28; EagleHudL2A[5] = 28; }
+		else if( left == 2 )  { EagleHudL2F[5] = 15; EagleHudL2A[4] = 31; EagleHudL2A[5] = 31; }
+		else if( left == 3 )  { EagleHudL2F[5] = 39; EagleHudL2A[4] = 30; EagleHudL2A[5] = 30; }
+		else                  { EagleHudL2F[5] = 39 + ( left - 3 ) * 3; EagleHudL2A[4] = 31; EagleHudL2A[5] = 31; }
+		DestroyEagleHudLine2();
+		x = EagleHudStartX;
+		for( i = 0; i < 7; i++ )
+		{
+			EagleHudT2[i] = CreateEagleHudGlyph( EagleHudL2F[i], x, ey2 );
+			x += EagleHudL2A[i] * EAGLE_SCALE / 1000;
+		}
+		EagleHudLeft = left;
+		Log( "EagleHud: perk=" + itoa( perk ) + " cnt=" + itoa( cnt ) + " left=" + itoa( left ) );
+	}
+}
+
+
+//------------------------------------------------------------------------------------------
+// 游戏内左下角：秘藏猎人 G 技能状态（vid 438 = jnts.vid，40x45 带描边字形）
+// 帧序：技0 能3 ：6 数字 0=9 1=12 2=15 3=18 4=21 5=24 6=27 7=30 8=33 9=36 字母S=39
+//       次42 状45 态48 就51 绪54 使57 用60 中63 （每字 3 帧：0 蓝紫 / 1 橙 / 2 红）
+#define JNTS_VID              438
+#define JNTS_SCALE            1000
+#define JNTS_GLYPH_HALF       17	//首字“技”墨迹半宽（屏幕像素，40x45 字形）
+#define JNTS_OFF_X            -125	//相对武器精灵锚点的水平偏移
+#define JNTS_OFF_Y1           -85	//第一行相对武器精灵锚点的垂直偏移
+#define JNTS_OFF_Y2           -56	//第二行（随 40x45 缩小字号收拢）
+
+// 第一行：技 能 ： N 次（技能生效时改为 技 能 ： mm:ss 倒计时）
+static int JntsL1F[8] = {0, 3, 6, 12, 42, 0, 0, 0};
+static int JntsL1A[8] = {44, 31, 24, 36, 0, 0, 0, 0};
+// 第二行：状 态 ： 就 绪 / 使 用 中
+static int JntsL2F[6] = {45, 48, 6, 51, 54, 0};
+static int JntsL2A[6] = {44, 32, 32, 44, 0, 0};
+
+static int JntsT1[8] = {0,0,0,0,0,0,0,0};
+static int JntsT2[6] = {0,0,0,0,0,0};
+static int JntsLeft = -1;
+static int JntsActive = -1;
+static int JntsSec = -1;	//生效期间的剩余秒数（用于每秒刷新倒计时）
+static int JntsColor = 0;	//剩余次数颜色：3 蓝紫 / 2 橙 / 1 及 0 红
+static int JntsMenuGenSeen = -1;
+static int JntsZ = -99999;
+static int JntsHideLogged = 0;
+
+ResetJntsHandles()
+{
+	int i;
+	for( i = 0; i < 8; i++ )
+		JntsT1[i] = 0;
+	for( i = 0; i < 6; i++ )
+		JntsT2[i] = 0;
+	JntsLeft = -1;
+	JntsActive = -1;
+	JntsSec = -1;
+	JntsZ = -99999;
+}
+
+DestroyJntsText()
+{
+	int i;
+	for( i = 0; i < 8; i++ )
+	{
+		if( JntsT1[i] ) { Destroy( JntsT1[i] ); JntsT1[i] = 0; }
+	}
+	for( i = 0; i < 6; i++ )
+	{
+		if( JntsT2[i] ) { Destroy( JntsT2[i] ); JntsT2[i] = 0; }
+	}
+	JntsLeft = -1;
+	JntsActive = -1;
+	JntsSec = -1;
+	JntsZ = -99999;
+}
+
+CreateJntsGlyph( int iFrame, int x, int y )
+{
+	if( JntsZ == -99999 )
+		JntsZ = AIM_DIGIT_Z;
+	int f = iFrame;
+	if( f != 66 )	//66 号帧“/”只有一种颜色
+		f += JntsColor;
+	int dir = SendCommand( EXT_GETABSDIR, JNTS_VID, f );
+	int spr = CreateSprite( JNTS_VID, x, y + JntsZ, JntsZ, dir );
+	if( spr )
+		Action( spr, ACT_SET_SCALE, JNTS_SCALE, JNTS_SCALE, 1000 );
+	return spr;
+}
+
+JntsHudTextTact()
+{
+	//vid 未注册（例如 EXRE 尚未加入 438）时不显示
+	if( !GetVidData( JNTS_VID, VID_EXIST ) )
+	{
+		giJntsHudShown = 0;
+		DestroyJntsText();
+		return;
+	}
+	if( JntsMenuGenSeen != giEagleMenuGen )
+	{
+		DestroyJntsText();
+		JntsMenuGenSeen = giEagleMenuGen;
+	}
+	//按 TAB 隐藏状态栏时继续显示计时；只有菜单/非正常状态才隐藏
+	if( giMenuState != MT_NOMENU || GameState != GAME_NORMAL )
+	{
+		giJntsHudShown = 0;
+		DestroyJntsText();
+		return;
+	}
+	int hero = HeroID[0];
+	if( !hero )
+	{
+		giJntsHudShown = 0;
+		DestroyJntsText();
+		return;
+	}
+	//左下角 HUD 由所有 G 天赋共用：取唯一最高点数的天赋
+	int pVamp   = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_VAMPIRE );
+	int pShield = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_HEALING );
+	int pArmor  = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_DARKVISION );
+	int pEdu    = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_EDUCATION );
+	int pShop   = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_ADDMONEY );
+	int pEagle  = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_SECRETSVISION );
+	int pGun    = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_HYPNOSIS );
+	int best = pVamp;
+	if( pShield > best ) best = pShield;
+	if( pArmor > best )  best = pArmor;
+	if( pEdu > best )    best = pEdu;
+	if( pShop > best )   best = pShop;
+	if( pEagle > best )  best = pEagle;
+	if( pGun > best )    best = pGun;
+	int same = 0;
+	if( pVamp == best )   same++;
+	if( pShield == best ) same++;
+	if( pArmor == best )  same++;
+	if( pEdu == best )    same++;
+	if( pShop == best )   same++;
+	if( pEagle == best )  same++;
+	if( pGun == best )    same++;
+	int tid = -1;
+	if( same == 1 )
+	{
+		if( pVamp == best )        tid = 0;
+		else if( pShield == best ) tid = 1;
+		else if( pArmor == best )  tid = 2;
+		else if( pEdu == best )    tid = 3;
+		else if( pShop == best )   tid = 4;
+		else if( pEagle == best )  tid = 5;
+		else if( pGun == best )    tid = 6;
+	}
+	int maxC = 0;
+	int left = 0;
+	int active = 0;
+	int remainSec = -1;
+	if( tid == 0 )
+	{
+		maxC = HealFixCharges( pVamp );
+		left = HealFixRemaining( hero );
+	}
+	else if( tid == 1 )
+	{
+		maxC = ShieldFixCharges( pShield );
+		left = ShieldFixRemaining( hero );
+		if( g_iShieldFixStart > 0 )
+		{
+			int el = GetTime() - g_iShieldFixStart;
+			if( el >= 0 && el < 12000 ) { active = 1; remainSec = ( 12000 - el + 999 ) / 1000; }
+		}
+	}
+	else if( tid == 2 )
+	{
+		maxC = ArmorExpertFixCharges( pArmor ) + ArmorBurstBonusCharges( pArmor );
+		left = ArmorExpertFixRemaining( hero );
+		//没穿护甲时不显示护甲强化的 G 键 HUD
+		if( !SendCommandA( -1, EXT_GETARMORID ) )
+			maxC = 0;
+	}
+	else if( tid == 3 )
+	{
+		maxC = EduFixCharges( pEdu );
+		left = EduFixRemaining( hero );
+		if( giEduBuffStart > 0 )
+		{
+			int el = GetTime() - giEduBuffStart;
+			if( el >= 0 && el < 300000 ) { active = 1; remainSec = ( 300000 - el + 999 ) / 1000; }
+		}
+	}
+	else if( tid == 4 )
+	{
+		if( pShop >= 200 )      maxC = 4;
+		else if( pShop >= 150 ) maxC = 3;
+		else if( pShop >= 100 ) maxC = 2;
+		else if( pShop >= 50 )  maxC = 1;
+		left = ShopFixRemaining( hero );
+	}
+	else if( tid == 5 )
+	{
+		maxC = EagleFixCharges( pEagle );
+		left = EagleFixRemaining( hero );
+		if( giEagleBuffStart > 0 )
+		{
+			int el = GetTime() - giEagleBuffStart;
+			if( el >= 0 && el < 600000 ) { active = 1; remainSec = ( 600000 - el + 999 ) / 1000; }
+		}
+	}
+	else if( tid == 6 )
+	{
+		maxC = GunFixCharges( pGun );
+		left = GunFixRemaining( hero );
+		if( g_iGunSlowStart > 0 )
+		{
+			int el = GetTime() - g_iGunSlowStart;
+			if( el >= 0 && el < GUNSLOW_MS ) { active = 1; remainSec = ( GUNSLOW_MS - el + 999 ) / 1000; }
+		}
+	}
+	if( left < 0 ) left = 0;
+	//剩余次数颜色：3 蓝紫 / 2 橙 / 1 或 0 红
+	//技能生效期间（倒计时中）本次已消耗一次，按消耗前的次数取色，等本次效果结束再变色
+	int colorLeft = left;
+	if( active ) colorLeft = left + 1;
+	JntsColor = 0;
+	if( colorLeft <= 1 )      JntsColor = 2;
+	else if( colorLeft == 2 ) JntsColor = 1;
+	//未激活（可用次数上限为 0）或最高点数并列时隐藏
+	if( tid < 0 || maxC <= 0 )
+	{
+		if( !JntsHideLogged )
+		{
+			Log( "JntsHud: hidden talent=" + itoa( tid ) + " max=" + itoa( maxC ) );
+			JntsHideLogged = 1;
+		}
+		giJntsHudShown = 0;
+		DestroyJntsText();
+		return;
+	}
+	if( JntsT1[0] && JntsLeft == left && JntsActive == active && JntsSec == remainSec )
+		return;
+	//
+	DestroyJntsText();
+	giJntsHudShown = 1;
+	//锚定到武器面板精灵（GetX/GetY 是世界坐标，需转成屏幕像素）
+	int ax = 300;
+	int ay = GetTalentHudAnchorY();
+	if( StateBar && WeaponSprite )
+		ax = ToScreenX( GetX( WeaponSprite ) );
+	int x = EAGLE_HUD_X + JNTS_GLYPH_HALF;	//与左上角「全属性」文字左对齐
+	int y1 = ay + JNTS_OFF_Y1;
+	int y2 = ay + JNTS_OFF_Y2;
+	int i;
+	//第一行：技能:N次；技能生效期间改为 技能:NS 倒计时
+	int n1 = 0;
+	JntsL1F[n1] = 0; JntsL1A[n1] = 35; n1++;	//技
+	JntsL1F[n1] = 3; JntsL1A[n1] = 24; n1++;	//能
+	JntsL1F[n1] = 6; n1++;				//：
+	if( active )
+	{
+		//纯秒数倒计时：技能:300S（数字 5 是 24 号帧，字母 S 是 39 号帧）
+		int v = remainSec;
+		int d0 = -1; int d1 = -1; int d2 = -1; int nd = 0;
+		if( v >= 100 )      { d0 = v / 100; d1 = ( v / 10 ) % 10; d2 = v % 10; nd = 3; }
+		else if( v >= 10 )  { d0 = v / 10; d1 = v % 10; nd = 2; }
+		else                { d0 = v; nd = 1; }
+		int prevW = 12;	//冒号墨宽
+		int k;
+		for( k = 0; k < nd; k++ )
+		{
+			int dv = d0;
+			if( k == 1 ) dv = d1;
+			if( k == 2 ) dv = d2;
+			int dw = 24;
+			if( dv == 1 ) dw = 18;
+			JntsL1A[n1-1] = ( prevW + dw ) / 2 + 3;
+			JntsL1F[n1] = 9 + dv * 3; JntsL1A[n1] = 0;
+			prevW = dw;
+			n1++;
+		}
+		JntsL1A[n1-1] = ( prevW + 23 ) / 2 + 3;
+		JntsL1F[n1] = 39; JntsL1A[n1] = 0;	//字母 S
+		n1++;
+	}
+	else
+	{
+		if( left == 1 ) JntsL1A[n1-1] = 18; else JntsL1A[n1-1] = 21;
+		JntsL1F[n1] = 9 + left * 3; n1++;
+		if( left == 1 ) JntsL1A[n1-1] = 28; else JntsL1A[n1-1] = 31;
+		JntsL1F[n1] = 42; JntsL1A[n1] = 0; n1++;	//次
+	}
+	for( i = 0; i < n1; i++ )
+	{
+		JntsT1[i] = CreateJntsGlyph( JntsL1F[i], x, y1 );
+		x += JntsL1A[i];
+	}
+	//第二行：状态:使用中 / 状态:就绪 / 状态:/（0 次时）
+	x = EAGLE_HUD_X + JNTS_GLYPH_HALF;
+	JntsL2A[0] = 35; JntsL2A[1] = 25; JntsL2A[2] = 25;	//状 态 ：
+	if( active )
+	{
+		JntsL2F[3] = 57; JntsL2A[3] = 34;	//使
+		JntsL2F[4] = 60; JntsL2A[4] = 34;	//用
+		JntsL2F[5] = 63; JntsL2A[5] = 0;		//中
+		for( i = 0; i < 6; i++ )
+		{
+			JntsT2[i] = CreateJntsGlyph( JntsL2F[i], x, y2 );
+			x += JntsL2A[i];
+		}
+	}
+	else if( left <= 0 )
+	{
+		JntsL2A[2] = 19;				//冒号后接窄字形“/”，收紧步进
+		JntsL2F[3] = 66; JntsL2A[3] = 0;		// /
+		JntsL2F[4] = 0;  JntsL2A[4] = 0;
+		JntsL2F[5] = 0;  JntsL2A[5] = 0;
+		for( i = 0; i < 4; i++ )
+		{
+			JntsT2[i] = CreateJntsGlyph( JntsL2F[i], x, y2 );
+			x += JntsL2A[i];
+		}
+	}
+	else
+	{
+		JntsL2F[3] = 51; JntsL2A[3] = 35;	//就
+		JntsL2F[4] = 54; JntsL2A[4] = 0;		//绪
+		JntsL2F[5] = 0;  JntsL2A[5] = 0;
+		for( i = 0; i < 5; i++ )
+		{
+			JntsT2[i] = CreateJntsGlyph( JntsL2F[i], x, y2 );
+			x += JntsL2A[i];
+		}
+	}
+	JntsLeft = left;
+	JntsActive = active;
+	JntsSec = remainSec;
+	JntsHideLogged = 0;
+	Log( "JntsHud: talent=" + itoa( tid ) + " left=" + itoa( left ) + " active=" + itoa( active ) + " sec=" + itoa( remainSec ) + " anchor=" + itoa( ax ) + "," + itoa( ay ) );
+}
+
+
+//------------------------------------------------------------------------------------------
+// 左上角：护甲恢复 / 无伤冷却提示（vid 439 = hjhf.vid，100x112，24 帧单色字形）
+// 帧序：护0 甲1 恢2 复3 无4 伤5 冷6 却7 ：8 数字 0=9 … 9=18 S=19 就20 绪21 等22 待23
+#define HJHF_VID              439
+#define HJHF_SCALE            1000	//hjhf.vid 已改为 40x45，按原尺寸绘制（与下方 HUD 同字号）
+#define HJHF_GLYPH_HALF       16	//首字“护”墨迹半宽（屏幕像素，40x45 字形）
+#define HJHF_X                52	//右移，避开左侧道具图标
+#define HJHF_Y1               118	//第一行字形中心
+#define HJHF_Y2               147	//第二行
+#define HJHF_MAXGLYPH         10
+
+static int HjhfT1[HJHF_MAXGLYPH] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int HjhfT2[HJHF_MAXGLYPH] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int HjhfN1 = 0;		//本行已绘制的字数
+static int HjhfN2 = 0;
+static int HjhfX = 0;		//绘制游标（未缩放像素）
+static int HjhfArmorId = -1;
+static int HjhfMode1 = -1;	//0 就绪 1 倒计时 2 等待
+static int HjhfSec1 = -1;
+static int HjhfMode2 = -1;	//0 就绪 1 倒计时
+static int HjhfSec2 = -1;
+static int HjhfMenuGenSeen = -1;
+static int HjhfHideLogged = 0;
+
+//数字 0~9 的墨宽（40x45 字形，含 1px 描边）
+static int HjhfDigitW[10] = {24, 18, 24, 23, 24, 24, 24, 24, 24, 24};
+
+ResetHjhfHandles()
+{
+	int i;
+	for( i = 0; i < HJHF_MAXGLYPH; i++ )
+	{
+		HjhfT1[i] = 0;
+		HjhfT2[i] = 0;
+	}
+	HjhfN1 = 0;
+	HjhfN2 = 0;
+	HjhfMode1 = -1;
+	HjhfSec1 = -1;
+	HjhfMode2 = -1;
+	HjhfSec2 = -1;
+}
+
+DestroyHjhfText()
+{
+	int i;
+	for( i = 0; i < HJHF_MAXGLYPH; i++ )
+	{
+		if( HjhfT1[i] ) { Destroy( HjhfT1[i] ); HjhfT1[i] = 0; }
+		if( HjhfT2[i] ) { Destroy( HjhfT2[i] ); HjhfT2[i] = 0; }
+	}
+	HjhfN1 = 0;
+	HjhfN2 = 0;
+	HjhfMode1 = -1;
+	HjhfSec1 = -1;
+	HjhfMode2 = -1;
+	HjhfSec2 = -1;
+}
+
+CreateHjhfGlyph( int iFrame, int x, int y )
+{
+	int dir = SendCommand( EXT_GETABSDIR, HJHF_VID, iFrame );
+	int spr = CreateSprite( HJHF_VID, x, y + AIM_DIGIT_Z, AIM_DIGIT_Z, dir );
+	if( spr )
+		Action( spr, ACT_SET_SCALE, HJHF_SCALE, HJHF_SCALE, 1000 );
+	return spr;
+}
+
+//画一个字并推进游标：iAdvSrc 为 40x45 下的字距
+HjhfPut( int iLine, int iFrame, int iAdvSrc )
+{
+	int y = HJHF_Y2;
+	if( iLine == 0 )
+		y = HJHF_Y1;
+	int spr = CreateHjhfGlyph( iFrame, HjhfX, y );
+	if( iLine == 0 )
+	{
+		if( HjhfN1 < HJHF_MAXGLYPH ) { HjhfT1[HjhfN1] = spr; HjhfN1++; }
+	}
+	else
+	{
+		if( HjhfN2 < HJHF_MAXGLYPH ) { HjhfT2[HjhfN2] = spr; HjhfN2++; }
+	}
+	HjhfX += iAdvSrc * HJHF_SCALE / 1000;
+}
+
+//倒计时数字 + 字母 S；返回绘制数量
+HjhfPutCountdown( int iLine, int iSec )
+{
+	int d0 = 0; int d1 = 0; int d2 = 0; int nd = 0;
+	if( iSec >= 100 )
+	{
+		d0 = iSec / 100; d1 = ( iSec / 10 ) % 10; d2 = iSec % 10; nd = 3;
+	}
+	else if( iSec >= 10 )
+	{
+		d0 = iSec / 10; d1 = iSec % 10; nd = 2;
+	}
+	else
+	{
+		d0 = iSec; nd = 1;
+	}
+	int k;
+	for( k = 0; k < nd; k++ )
+	{
+		int dv = d0;
+		if( k == 1 ) dv = d1;
+		if( k == 2 ) dv = d2;
+		int nextW = 23;	//字母 S
+		if( k + 1 < nd )
+		{
+			nextW = d1;
+			if( k + 1 == 2 ) nextW = d2;
+			nextW = HjhfDigitW[nextW];
+		}
+		HjhfPut( iLine, 9 + dv, ( HjhfDigitW[dv] + nextW ) / 2 + 3 );
+	}
+	HjhfPut( iLine, 19, 0 );
+	return nd + 1;
+}
+
+HjhfHudTextTact()
+{
+	if( !GetVidData( HJHF_VID, VID_EXIST ) )
+	{
+		DestroyHjhfText();
+		return;
+	}
+	if( HjhfMenuGenSeen != giEagleMenuGen )
+	{
+		DestroyHjhfText();
+		HjhfMenuGenSeen = giEagleMenuGen;
+	}
+	//按 TAB 隐藏状态栏时继续显示计时；只有菜单/非正常状态才隐藏
+	if( giMenuState != MT_NOMENU || GameState != GAME_NORMAL )
+	{
+		DestroyHjhfText();
+		return;
+	}
+	//未装备护甲时隐藏
+	int armorId = SendCommandA( -1, EXT_GETARMORID );
+	if( !armorId )
+	{
+		if( HjhfArmorId != 0 )
+		{
+			DestroyHjhfText();
+			HjhfArmorId = 0;
+			if( !HjhfHideLogged )
+			{
+				Log( "HjhfHud: hidden (no armor)" );
+				HjhfHideLogged = 1;
+			}
+		}
+		return;
+	}
+	HjhfHideLogged = 0;
+	int now = GetTime();
+	int delay = ArmorExpertDelayMs();
+	int mode1 = 0;	//0 就绪 1 倒计时 2 等待
+	int sec1 = 0;
+	int mode2 = 0;	//0 就绪 1 倒计时
+	int sec2 = 0;
+	if( g_iArmorRegenState == 2 )
+	{
+		//恢复中：显示剩余恢复时间
+		mode1 = 1;
+		int remain = g_iArmorRegenTotal - g_iArmorRegenElapsed;
+		if( remain < 0 ) remain = 0;
+		sec1 = ( remain + 999 ) / 1000;
+	}
+	else if( g_iArmorRegenState == 3 )
+	{
+		//受伤暂停：显示等待，无伤冷却继续倒计时
+		mode1 = 2;
+		mode2 = 1;
+		int remain = delay - ( now - g_iArmorRegenChangeTime );
+		if( remain < 0 ) remain = 0;
+		sec2 = ( remain + 999 ) / 1000;
+	}
+	else if( g_iArmorRegenState == 1 )
+	{
+		//归零等待：显示等待，无伤冷却倒计时
+		mode1 = 2;
+		mode2 = 1;
+		int remain = delay - ( now - g_iArmorRegenTime );
+		if( remain < 0 ) remain = 0;
+		sec2 = ( remain + 999 ) / 1000;
+	}
+	else
+	{
+		//空闲：护甲满 → 就绪；未满则无伤冷却倒计时
+		int hp = SendCommand( EXT_GETSKILL, armorId, RPGARMOR_HP );
+		if( hp < RPG_BASE_HP )
+		{
+			mode2 = 1;
+			int remain = delay - ( now - g_iArmorRegenChangeTime );
+			if( remain < 0 ) remain = 0;
+			sec2 = ( remain + 999 ) / 1000;
+		}
+	}
+	if( HjhfT1[0] && HjhfArmorId == armorId && HjhfMode1 == mode1 && HjhfSec1 == sec1 && HjhfMode2 == mode2 && HjhfSec2 == sec2 )
+		return;
+	DestroyHjhfText();
+	//第一行：护甲恢复：<倒计时S | 等待 | 就绪>
+	HjhfX = HJHF_X + HJHF_GLYPH_HALF;
+	HjhfPut( 0, 0, 35 );	//护
+	HjhfPut( 0, 1, 35 );	//甲
+	HjhfPut( 0, 2, 35 );	//恢
+	HjhfPut( 0, 3, 25 );	//复
+	if( mode1 == 1 )
+	{
+		int wFirst = 24;
+		if( sec1 >= 100 )      wFirst = HjhfDigitW[ sec1 / 100 ];
+		else if( sec1 >= 10 )  wFirst = HjhfDigitW[ sec1 / 10 ];
+		else                   wFirst = HjhfDigitW[ sec1 ];
+		HjhfPut( 0, 8, ( 12 + wFirst ) / 2 + 3 );	//：
+		HjhfPutCountdown( 0, sec1 );
+	}
+	else
+	{
+		HjhfPut( 0, 8, 25 );	//：→ 两字词
+		if( mode1 == 2 )
+		{
+			HjhfPut( 0, 22, 35 );	//等
+			HjhfPut( 0, 23, 0 );	//待
+		}
+		else
+		{
+			HjhfPut( 0, 20, 35 );	//就
+			HjhfPut( 0, 21, 0 );	//绪
+		}
+	}
+	//第二行：无伤冷却：<倒计时S | 就绪>
+	HjhfX = HJHF_X + HJHF_GLYPH_HALF;
+	HjhfPut( 1, 4, 35 );	//无
+	HjhfPut( 1, 5, 35 );	//伤
+	HjhfPut( 1, 6, 35 );	//冷
+	HjhfPut( 1, 7, 25 );	//却
+	if( mode2 == 1 )
+	{
+		int wFirst = 24;
+		if( sec2 >= 100 )      wFirst = HjhfDigitW[ sec2 / 100 ];
+		else if( sec2 >= 10 )  wFirst = HjhfDigitW[ sec2 / 10 ];
+		else                   wFirst = HjhfDigitW[ sec2 ];
+		HjhfPut( 1, 8, ( 12 + wFirst ) / 2 + 3 );	//：
+		HjhfPutCountdown( 1, sec2 );
+	}
+	else
+	{
+		HjhfPut( 1, 8, 25 );	//：
+		HjhfPut( 1, 20, 35 );	//就
+		HjhfPut( 1, 21, 0 );	//绪
+	}
+	HjhfArmorId = armorId;
+	HjhfMode1 = mode1;
+	HjhfSec1 = sec1;
+	HjhfMode2 = mode2;
+	HjhfSec2 = sec2;
+	Log( "HjhfHud: armor=" + itoa( armorId ) + " m1=" + itoa( mode1 ) + " s1=" + itoa( sec1 ) + " m2=" + itoa( mode2 ) + " s2=" + itoa( sec2 ) );
+}
+
+
+//------------------------------------------------------------------------------------------
+// 左下角（技能 HUD 上方）：急救专家（自愈）专属提示
+// vid 444 = hxlq.vid（40x45 带描边字形，单色）
+// 帧序：血0 量1 恢2 复3 无4 伤5 冷6 却7 就8 绪9 等10 待11 ：12 数字 0=13 … 9=22 S=23
+#define HXLQ_VID              444
+#define HXLQ_SCALE            1000
+#define HXLQ_GLYPH_HALF       16	//首字“血”墨迹半宽（屏幕像素，40x45 字形）
+#define HXLQ_X                12	//与下方技能 HUD 左对齐
+#define HXLQ_OFF_Y1           -143	//第一行（技能行上方两行）
+#define HXLQ_OFF_Y2           -114	//第二行
+#define HXLQ_MAXGLYPH         10
+
+static int HxlqT1[HXLQ_MAXGLYPH] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int HxlqT2[HXLQ_MAXGLYPH] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int HxlqN1 = 0;
+static int HxlqN2 = 0;
+static int HxlqX = 0;
+static int HxlqHeroSeen = -1;
+static int HxlqPerkSeen = -1;
+static int HxlqMode1 = -1;	//1 倒计时 2 等待
+static int HxlqSec1 = -1;
+static int HxlqMode2 = -1;	//0 就绪 1 倒计时
+static int HxlqSec2 = -1;
+static int HxlqAnchorY = -99999;
+static int HxlqMenuGenSeen = -1;
+
+//数字 0~9 的墨宽（40x45 字形，含 1px 描边）
+static int HxlqDigitW[10] = {24, 18, 24, 23, 24, 24, 24, 24, 24, 24};
+
+ResetHxlqHandles()
+{
+	int i;
+	for( i = 0; i < HXLQ_MAXGLYPH; i++ )
+	{
+		HxlqT1[i] = 0;
+		HxlqT2[i] = 0;
+	}
+	HxlqN1 = 0;
+	HxlqN2 = 0;
+	HxlqMode1 = -1;
+	HxlqSec1 = -1;
+	HxlqMode2 = -1;
+	HxlqSec2 = -1;
+}
+
+DestroyHxlqText()
+{
+	int i;
+	for( i = 0; i < HXLQ_MAXGLYPH; i++ )
+	{
+		if( HxlqT1[i] ) { Destroy( HxlqT1[i] ); HxlqT1[i] = 0; }
+		if( HxlqT2[i] ) { Destroy( HxlqT2[i] ); HxlqT2[i] = 0; }
+	}
+	HxlqN1 = 0;
+	HxlqN2 = 0;
+	HxlqMode1 = -1;
+	HxlqSec1 = -1;
+	HxlqMode2 = -1;
+	HxlqSec2 = -1;
+	HxlqAnchorY = -99999;
+}
+
+CreateHxlqGlyph( int iFrame, int x, int y )
+{
+	int dir = SendCommand( EXT_GETABSDIR, HXLQ_VID, iFrame );
+	int spr = CreateSprite( HXLQ_VID, x, y + AIM_DIGIT_Z, AIM_DIGIT_Z, dir );
+	if( spr )
+		Action( spr, ACT_SET_SCALE, HXLQ_SCALE, HXLQ_SCALE, 1000 );
+	return spr;
+}
+
+static int HxlqY1v = 0;
+static int HxlqY2v = 0;
+
+HxlqPut( int iLine, int iFrame, int iAdv )
+{
+	int y = HxlqY2v;
+	if( iLine == 0 )
+		y = HxlqY1v;
+	int spr = CreateHxlqGlyph( iFrame, HxlqX, y );
+	if( iLine == 0 )
+	{
+		if( HxlqN1 < HXLQ_MAXGLYPH ) { HxlqT1[HxlqN1] = spr; HxlqN1++; }
+	}
+	else
+	{
+		if( HxlqN2 < HXLQ_MAXGLYPH ) { HxlqT2[HxlqN2] = spr; HxlqN2++; }
+	}
+	HxlqX += iAdv * HXLQ_SCALE / 1000;
+}
+
+//倒计时数字 + 字母 S
+HxlqPutCountdown( int iLine, int iSec )
+{
+	int d0 = 0; int d1 = 0; int d2 = 0; int nd = 0;
+	if( iSec >= 100 )
+	{
+		d0 = iSec / 100; d1 = ( iSec / 10 ) % 10; d2 = iSec % 10; nd = 3;
+	}
+	else if( iSec >= 10 )
+	{
+		d0 = iSec / 10; d1 = iSec % 10; nd = 2;
+	}
+	else
+	{
+		d0 = iSec; nd = 1;
+	}
+	int k;
+	for( k = 0; k < nd; k++ )
+	{
+		int dv = d0;
+		if( k == 1 ) dv = d1;
+		if( k == 2 ) dv = d2;
+		int nextW = 23;	//字母 S
+		if( k + 1 < nd )
+		{
+			nextW = d1;
+			if( k + 1 == 2 ) nextW = d2;
+			nextW = HxlqDigitW[nextW];
+		}
+		HxlqPut( iLine, 13 + dv, ( HxlqDigitW[dv] + nextW ) / 2 + 3 );
+	}
+	HxlqPut( iLine, 23, 0 );
+	return nd + 1;
+}
+
+HxlqHudTextTact()
+{
+	if( !GetVidData( HXLQ_VID, VID_EXIST ) )
+	{
+		DestroyHxlqText();
+		return;
+	}
+	if( HxlqMenuGenSeen != giEagleMenuGen )
+	{
+		DestroyHxlqText();
+		HxlqMenuGenSeen = giEagleMenuGen;
+	}
+	//按 TAB 隐藏状态栏时继续显示计时；只有菜单/非正常状态才隐藏
+	if( giMenuState != MT_NOMENU || GameState != GAME_NORMAL )
+	{
+		DestroyHxlqText();
+		return;
+	}
+	//只有选择急救专家（自愈天赋）才显示
+	int hero = HeroID[0];
+	if( !hero )
+	{
+		DestroyHxlqText();
+		return;
+	}
+	int perk = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_HEALING );
+	if( perk <= 0 )
+	{
+		DestroyHxlqText();
+		return;
+	}
+	int now = GetTime();
+	int hpPct = SendCommand( EXT_GETSKILL, hero, RPGHERO_HPPERCENT ) / 10;
+	if( hpPct < 0 ) hpPct = 0;
+	if( hpPct > 100 ) hpPct = 100;
+	int cool = HealCoolMs( perk );
+	int idle = now - giHealIdleStart;
+	if( idle < 0 ) idle = 0;
+	int mode1 = 2;	//1 倒计时 2 等待
+	int sec1 = 0;
+	int mode2 = 0;	//0 就绪 1 倒计时
+	int sec2 = 0;
+	if( hpPct < 100 )
+	{
+		if( idle < cool )
+		{
+			//平静冷却计时中：血量恢复显示等待
+			mode2 = 1;
+			sec2 = ( cool - idle + 999 ) / 1000;
+		}
+		else
+		{
+			//回血中：显示回满剩余时间
+			mode1 = 1;
+			int remain = ( 100 - hpPct ) * HealFullMs( perk ) / 100;
+			sec1 = ( remain + 999 ) / 1000;
+		}
+	}
+	//锚点：武器面板精灵（与技能 HUD 相同）
+	int ay = GetTalentHudAnchorY();
+	//技能/状态 HUD 未显示时，整块下移两行填补空白
+	if( !giJntsHudShown )
+		ay = ay + 58;
+	if( ( HxlqT1[0] || HxlqT2[0] ) && HxlqHeroSeen == hero && HxlqPerkSeen == perk
+		&& HxlqMode1 == mode1 && HxlqSec1 == sec1 && HxlqMode2 == mode2 && HxlqSec2 == sec2
+		&& HxlqAnchorY == ay )
+		return;
+	DestroyHxlqText();
+	HxlqY1v = ay + HXLQ_OFF_Y1;
+	HxlqY2v = ay + HXLQ_OFF_Y2;
+	//第一行：血量恢复：<倒计时S | 等待>
+	HxlqX = HXLQ_X + HXLQ_GLYPH_HALF;
+	HxlqPut( 0, 0, 35 );	//血
+	HxlqPut( 0, 1, 36 );	//量
+	HxlqPut( 0, 2, 35 );	//恢
+	HxlqPut( 0, 3, 25 );	//复
+	if( mode1 == 1 )
+	{
+		int wFirst = 24;
+		if( sec1 >= 100 )      wFirst = HxlqDigitW[ sec1 / 100 ];
+		else if( sec1 >= 10 )  wFirst = HxlqDigitW[ sec1 / 10 ];
+		else                   wFirst = HxlqDigitW[ sec1 ];
+		HxlqPut( 0, 12, ( 12 + wFirst ) / 2 + 3 );	//：
+		HxlqPutCountdown( 0, sec1 );
+	}
+	else
+	{
+		HxlqPut( 0, 12, 25 );	//：
+		HxlqPut( 0, 10, 35 );	//等
+		HxlqPut( 0, 11, 0 );	//待
+	}
+	//第二行：无伤冷却：<倒计时S | 就绪>
+	HxlqX = HXLQ_X + HXLQ_GLYPH_HALF;
+	HxlqPut( 1, 4, 35 );	//无
+	HxlqPut( 1, 5, 35 );	//伤
+	HxlqPut( 1, 6, 35 );	//冷
+	HxlqPut( 1, 7, 25 );	//却
+	if( mode2 == 1 )
+	{
+		int wFirst = 24;
+		if( sec2 >= 100 )      wFirst = HxlqDigitW[ sec2 / 100 ];
+		else if( sec2 >= 10 )  wFirst = HxlqDigitW[ sec2 / 10 ];
+		else                   wFirst = HxlqDigitW[ sec2 ];
+		HxlqPut( 1, 12, ( 12 + wFirst ) / 2 + 3 );	//：
+		HxlqPutCountdown( 1, sec2 );
+	}
+	else
+	{
+		HxlqPut( 1, 12, 25 );	//：
+		HxlqPut( 1, 8, 35 );	//就
+		HxlqPut( 1, 9, 0 );		//绪
+	}
+	HxlqHeroSeen = hero;
+	HxlqPerkSeen = perk;
+	HxlqMode1 = mode1;
+	HxlqSec1 = sec1;
+	HxlqMode2 = mode2;
+	HxlqSec2 = sec2;
+	HxlqAnchorY = ay;
+	Log( "HxlqHud: perk=" + itoa( perk ) + " hp=" + itoa( hpPct ) + " m1=" + itoa( mode1 ) + " s1=" + itoa( sec1 ) + " m2=" + itoa( mode2 ) + " s2=" + itoa( sec2 ) + " y=" + itoa( ay ) );
+}
+
+
+//------------------------------------------------------------------------------------------
+// 左下角（技能 HUD 上方）：经验大师专属提示
+// vid 447 = jybl.vid（40x45 带描边字形，单色）
+// 帧序：经0 验1 倍2 率3 点4 数5 追6 加7 ：8 数字 0=9 … 9=18 S19 点20 %21 弱22 点23 标24 记25 启26 用27 时28 间29 量30 个31 伤32 害33 +34
+#define JYBL_VID              447
+#define JYBL_SCALE            400	//100x112 字形缩放到 40x45（与秘藏猎人 YBS 一致）
+#define JYBL_GLYPH_HALF       16	//首字“经”墨迹半宽（屏幕像素，40x45 字形）
+#define JYBL_X                12	//与下方技能 HUD 左对齐
+#define JYBL_OFF_Y1           -143	//第一行（技能行上方两行）
+#define JYBL_OFF_Y2           -114	//第二行
+#define JYBL_MAXGLYPH         10
+#define JYBL_MAXGLYPH3        12	//标记区块四行的字形上限
+#define JYBL_OFF_Y3           -201	//第三行（弱点标记：启用）
+#define JYBL_OFF_Y4           -172	//第四行（标记伤害）
+#define JYBL_OFF_Y5           -143	//第五行（标记时间）
+#define JYBL_OFF_Y6           -114	//第六行（标记数量）
+//新增字形帧号（jybl.vid 22~31）：22弱 23点 24标 25记 26启 27用 28时 29间 30量 31个
+#define JYBLF_WEAK            22	//弱
+#define JYBLF_DOT             23	//点
+#define JYBLF_MARK            24	//标
+#define JYBLF_SIGN            25	//记
+#define JYBLF_ON              26	//启
+#define JYBLF_USE             27	//用
+#define JYBLF_TIME            28	//时
+#define JYBLF_BETWEEN         29	//间
+#define JYBLF_AMOUNT          30	//量
+#define JYBLF_PIECE           31	//个
+#define JYBLF_HURT            32	//伤
+#define JYBLF_HARM            33	//害
+#define JYBLF_PLUS            34	//+
+
+static int JybT1[JYBL_MAXGLYPH] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int JybT2[JYBL_MAXGLYPH] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int JybT3[JYBL_MAXGLYPH3] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int JybT4[JYBL_MAXGLYPH3] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int JybT5[JYBL_MAXGLYPH3] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int JybT6[JYBL_MAXGLYPH3] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int JybN3 = 0;
+static int JybN4 = 0;
+static int JybN5 = 0;
+static int JybN6 = 0;
+static int JybY3v = 0;
+static int JybY4v = 0;
+static int JybY5v = 0;
+static int JybY6v = 0;
+static int JybMarkSeen = -1;
+static int JybN1 = 0;
+static int JybN2 = 0;
+static int JybX = 0;
+static int JybY1v = 0;
+static int JybY2v = 0;
+static int JybHeroSeen = -1;
+static int JybPerkSeen = -1;
+static int JybMultSeen = -1;
+static int JybAddSeen = -1;
+static int JybAnchorY = -99999;
+static int JybMenuGenSeen = -1;
+
+//数字 0~9 的墨宽（40x45 字形，含 1px 描边）
+static int JybDigitW[10] = {24, 18, 24, 23, 24, 24, 24, 24, 24, 24};
+
+ResetJybHandles()
+{
+	int i;
+	for( i = 0; i < JYBL_MAXGLYPH; i++ )
+	{
+		JybT1[i] = 0;
+		JybT2[i] = 0;
+	}
+	for( i = 0; i < JYBL_MAXGLYPH3; i++ )
+	{
+		JybT3[i] = 0;
+		JybT4[i] = 0;
+		JybT5[i] = 0;
+		JybT6[i] = 0;
+	}
+	JybN1 = 0;
+	JybN2 = 0;
+	JybN3 = 0;
+	JybN4 = 0;
+	JybN5 = 0;
+	JybN6 = 0;
+}
+
+DestroyJybText()
+{
+	int i;
+	for( i = 0; i < JYBL_MAXGLYPH; i++ )
+	{
+		if( JybT1[i] ) { Destroy( JybT1[i] ); JybT1[i] = 0; }
+		if( JybT2[i] ) { Destroy( JybT2[i] ); JybT2[i] = 0; }
+	}
+	for( i = 0; i < JYBL_MAXGLYPH3; i++ )
+	{
+		if( JybT3[i] ) { Destroy( JybT3[i] ); JybT3[i] = 0; }
+		if( JybT4[i] ) { Destroy( JybT4[i] ); JybT4[i] = 0; }
+		if( JybT5[i] ) { Destroy( JybT5[i] ); JybT5[i] = 0; }
+		if( JybT6[i] ) { Destroy( JybT6[i] ); JybT6[i] = 0; }
+	}
+	JybN1 = 0;
+	JybN2 = 0;
+	JybN3 = 0;
+	JybN4 = 0;
+	JybN5 = 0;
+	JybN6 = 0;
+	JybAnchorY = -99999;
+}
+
+CreateJybGlyph( int iFrame, int x, int y )
+{
+	int dir = SendCommand( EXT_GETABSDIR, JYBL_VID, iFrame );
+	int spr = CreateSprite( JYBL_VID, x, y + AIM_DIGIT_Z, AIM_DIGIT_Z, dir );
+	if( spr )
+		Action( spr, ACT_SET_SCALE, JYBL_SCALE, JYBL_SCALE, 1000 );
+	return spr;
+}
+
+JybPut( int iLine, int iFrame, int iAdv )
+{
+	int y = JybY2v;
+	if( iLine == 0 )
+		y = JybY1v;
+	else if( iLine == 1 )
+		y = JybY2v;
+	else if( iLine == 2 )
+		y = JybY3v;
+	else if( iLine == 3 )
+		y = JybY4v;
+	else if( iLine == 4 )
+		y = JybY5v;
+	else
+		y = JybY6v;
+	int spr = CreateJybGlyph( iFrame, JybX, y );
+	if( iLine == 0 )
+	{
+		if( JybN1 < JYBL_MAXGLYPH ) { JybT1[JybN1] = spr; JybN1++; }
+	}
+	else if( iLine == 1 )
+	{
+		if( JybN2 < JYBL_MAXGLYPH ) { JybT2[JybN2] = spr; JybN2++; }
+	}
+	else if( iLine == 2 )
+	{
+		if( JybN3 < JYBL_MAXGLYPH3 ) { JybT3[JybN3] = spr; JybN3++; }
+	}
+	else if( iLine == 3 )
+	{
+		if( JybN4 < JYBL_MAXGLYPH3 ) { JybT4[JybN4] = spr; JybN4++; }
+	}
+	else if( iLine == 4 )
+	{
+		if( JybN5 < JYBL_MAXGLYPH3 ) { JybT5[JybN5] = spr; JybN5++; }
+	}
+	else
+	{
+		if( JybN6 < JYBL_MAXGLYPH3 ) { JybT6[JybN6] = spr; JybN6++; }
+	}
+	JybX += iAdv;
+}
+
+//画 iDigits 位数字，iTrailW 为最后一位后面紧跟的字形宽度（% 或 点）
+JybPutNumber( int iLine, int iVal, int iDigits, int iTrailW )
+{
+	int k;
+	int p = 1;
+	int j;
+	for( j = 1; j < iDigits; j++ )
+		p = p * 10;
+	for( k = 0; k < iDigits; k++ )
+	{
+		int dv = ( iVal / p ) % 10;
+		int nextW = iTrailW;
+		if( k + 1 < iDigits )
+		{
+			int p2 = p / 10;
+			nextW = JybDigitW[ ( iVal / p2 ) % 10 ];
+		}
+		JybPut( iLine, 9 + dv, ( JybDigitW[dv] + nextW ) / 2 + 3 );
+		p = p / 10;
+	}
+}
+
+JybHudTextTact()
+{
+	if( !GetVidData( JYBL_VID, VID_EXIST ) )
+	{
+		DestroyJybText();
+		return;
+	}
+	if( JybMenuGenSeen != giEagleMenuGen )
+	{
+		DestroyJybText();
+		JybMenuGenSeen = giEagleMenuGen;
+	}
+	//按 TAB 隐藏状态栏时继续显示；只有菜单/非正常状态才隐藏
+	if( giMenuState != MT_NOMENU || GameState != GAME_NORMAL )
+	{
+		DestroyJybText();
+		return;
+	}
+	//只有选择经验大师才显示
+	int hero = HeroID[0];
+	if( !hero )
+	{
+		DestroyJybText();
+		return;
+	}
+	int perk = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_EDUCATION );
+	if( perk <= 0 )
+	{
+		DestroyJybText();
+		return;
+	}
+	int intel = SendCommand( EXT_GETSKILL, hero, RPGHERO_INTELLIGENCE );
+	int intelPct = intel * INTELLIGENCE_ADD_EXP / MAXIMUM_PERK_VALUE;
+	int mult = EduExpPct( perk ) + intelPct;
+	if( giEduBuffStart > 0 && GetTime() - giEduBuffStart < 300000 )
+		mult += 25;	//G 技能 5 分钟内额外 +25%
+	int addPts = 2;	//选了经验大师后固定每升一级多给 2 点属性点
+	//弱点标记：经验大师 >= 50 点才显示（数值随点数成长）
+	int markOn = 0;
+	int markSec = 0;
+	int markCnt = 0;
+	int markPct = 0;
+	if( perk >= 50 )
+	{
+		markOn = 1;
+		markSec = 2 + perk / 50;	//50 点 3 秒，200 点 6 秒
+		markCnt = perk * 3 / 50;	//50 点 3 个，200 点 12 个
+		markPct = perk / 10;		//50 点 +5%，200 点 +20%
+	}
+	//锚点：武器面板精灵（与技能 HUD 相同）
+	int ay = GetTalentHudAnchorY();
+	//技能/状态 HUD 未显示时，整块下移两行填补空白
+	if( !giJntsHudShown )
+		ay = ay + 58;
+	int markKey = markOn * 10000 + markSec * 100 + markCnt;
+	if( ( JybT1[0] || JybT2[0] || JybT3[0] ) && JybHeroSeen == hero && JybPerkSeen == perk
+		&& JybMultSeen == mult && JybAddSeen == addPts && JybAnchorY == ay
+		&& JybMarkSeen == markKey )
+		return;
+	DestroyJybText();
+	//有弱点标记四行时整块上移，保证“点数追加”下面能排下四行
+	int line1Y = JYBL_OFF_Y1;
+	int line2Y = JYBL_OFF_Y2;
+	if( markOn )
+	{
+		line1Y = -259;
+		line2Y = -230;
+	}
+	JybY1v = ay + line1Y;
+	JybY2v = ay + line2Y;
+	JybY3v = ay + JYBL_OFF_Y3;
+	JybY4v = ay + JYBL_OFF_Y4;
+	JybY5v = ay + JYBL_OFF_Y5;
+	JybY6v = ay + JYBL_OFF_Y6;
+	//第一行：经验倍率：<3位>%
+	JybX = JYBL_X + JYBL_GLYPH_HALF;
+	JybPut( 0, 0, 34 );	//经
+	JybPut( 0, 1, 35 );	//验
+	JybPut( 0, 2, 35 );	//倍
+	JybPut( 0, 3, 26 );	//率
+	int wColA = JybDigitW[ ( mult / 100 ) % 10 ];
+	JybPut( 0, 8, ( 12 + wColA ) / 2 + 3 );	//：
+	JybPutNumber( 0, mult, 3, 22 );
+	JybPut( 0, 21, 0 );	//%
+	//第二行：点数追加：<1位>点
+	JybX = JYBL_X + JYBL_GLYPH_HALF;
+	JybPut( 1, 4, 35 );	//点
+	JybPut( 1, 5, 35 );	//数
+	JybPut( 1, 6, 35 );	//追
+	JybPut( 1, 7, 25 );	//加
+	int wColB = JybDigitW[ addPts ];
+	JybPut( 1, 8, ( 12 + wColB ) / 2 + 3 );	//：
+	JybPutNumber( 1, addPts, 1, 32 );
+	JybPut( 1, 20, 0 );	//点
+	if( markOn )
+	{
+		//第三行：弱点标记：启用
+		JybX = JYBL_X + JYBL_GLYPH_HALF;
+		JybPut( 2, JYBLF_WEAK, 32 );	//弱
+		JybPut( 2, JYBLF_DOT, 33 );		//点
+		JybPut( 2, JYBLF_MARK, 33 );	//标
+		JybPut( 2, JYBLF_SIGN, 32 );	//记
+		JybPut( 2, 8, 28 );			//：
+		JybPut( 2, JYBLF_ON, 35 );		//启
+		JybPut( 2, JYBLF_USE, 0 );		//用
+		//第四行：标记伤害：+<n>%
+		JybX = JYBL_X + JYBL_GLYPH_HALF;
+		JybPut( 3, JYBLF_MARK, 33 );	//标
+		JybPut( 3, JYBLF_SIGN, 33 );	//记
+		JybPut( 3, JYBLF_HURT, 33 );	//伤
+		JybPut( 3, JYBLF_HARM, 31 );	//害
+		int pctDigits = 1;
+		if( markPct >= 10 )
+			pctDigits = 2;
+		int wColE = JybDigitW[ ( markPct / 10 ) % 10 ];
+		JybPut( 3, 8, ( 12 + wColE ) / 2 + 3 );	//：
+		JybPut( 3, JYBLF_PLUS, 30 );	//+
+		JybPutNumber( 3, markPct, pctDigits, 22 );
+		JybPut( 3, 21, 0 );			//%
+		//第五行：标记时间：<n>S
+		JybX = JYBL_X + JYBL_GLYPH_HALF;
+		JybPut( 4, JYBLF_MARK, 33 );	//标
+		JybPut( 4, JYBLF_SIGN, 33 );	//记
+		JybPut( 4, JYBLF_TIME, 33 );	//时
+		JybPut( 4, JYBLF_BETWEEN, 31 );	//间
+		int wColC = JybDigitW[ markSec % 10 ];
+		JybPut( 4, 8, ( 12 + wColC ) / 2 + 3 );	//：
+		JybPutNumber( 4, markSec, 1, 22 );
+		JybPut( 4, 19, 0 );			//S
+		//第六行：标记数量：<n>个
+		JybX = JYBL_X + JYBL_GLYPH_HALF;
+		JybPut( 5, JYBLF_MARK, 33 );	//标
+		JybPut( 5, JYBLF_SIGN, 33 );	//记
+		JybPut( 5, 5, 33 );			//数
+		JybPut( 5, JYBLF_AMOUNT, 31 );	//量
+		int cntDigits = 1;
+		if( markCnt >= 10 )
+			cntDigits = 2;
+		int wColD = JybDigitW[ ( markCnt / 10 ) % 10 ];
+		JybPut( 5, 8, ( 12 + wColD ) / 2 + 3 );	//：
+		JybPutNumber( 5, markCnt, cntDigits, 22 );
+		JybPut( 5, JYBLF_PIECE, 0 );	//个
+	}
+	JybMarkSeen = markKey;
+	JybHeroSeen = hero;
+	JybPerkSeen = perk;
+	JybMultSeen = mult;
+	JybAddSeen = addPts;
+	JybAnchorY = ay;
+	Log( "JybHud: perk=" + itoa( perk ) + " mult=" + itoa( mult ) + " add=" + itoa( addPts ) + " y=" + itoa( ay ) );
+}
+
+
+//------------------------------------------------------------------------------------------
+// 左下角（技能 HUD 上方）：秘藏猎人 标识 / 闪烁 冷却
+// vid 448 = ycdbs.vid（100x112 带描边字形，缩放到 40x45）
+// 帧序：标0 识1 闪2 烁3 冷4 却5 ：6 数字 0=7 … 9=16 S17 就18 绪19 等20 待21
+// 新帧：金22 币23 加24 成25 +26 %27 .28
+#define YBS_VID               448
+#define YBS_SCALE             400	//100x112 字形缩放到 40x45（与军火商人 JSR 相同）
+#define YBS_GLYPH_HALF        15	//首字“标”墨迹半宽（屏幕像素，40x45 字形）
+#define YBS_X                 12	//与下方技能 HUD 左对齐
+#define YBS_OFF_Y1            -172	//第一行
+#define YBS_OFF_Y2            -143	//第二行
+#define YBS_OFF_Y3            -114	//第三行（金币加成，紧贴闪烁冷却下方）
+#define YBS_MAXGLYPH          10
+#define YBS_MAXGLYPH3         12
+//金币加成新帧号
+#define YBSF_GOLD             22
+#define YBSF_COIN             23
+#define YBSF_ADD              24
+#define YBSF_BONUS            25
+#define YBSF_PLUS             26
+#define YBSF_PCT              27
+#define YBSF_DOT              28
+#define YBS_PLUS_W            21	//“+”步进（40x45 字形）
+#define YBS_PCT_W             20	//“%”步进（40x45 字形）
+
+static int YbsT1[YBS_MAXGLYPH] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int YbsT2[YBS_MAXGLYPH] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int YbsT3[YBS_MAXGLYPH3] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int YbsN1 = 0;
+static int YbsN2 = 0;
+static int YbsN3 = 0;
+static int YbsX = 0;
+static int YbsY1v = 0;
+static int YbsY2v = 0;
+static int YbsY3v = 0;
+static int YbsHeroSeen = -1;
+static int YbsPerkSeen = -1;
+static int YbsMode1 = -1;	//1 倒计时 2 等待
+static int YbsSec1 = -1;
+static int YbsMode2 = -1;	//0 就绪 1 倒计时
+static int YbsSec2 = -1;
+static int YbsBonusSeen = -1;
+static int YbsAnchorY = -99999;
+static int YbsMenuGenSeen = -1;
+
+//数字 0~9 的墨宽（40x45 字形，含 1px 描边）
+static int YbsDigitW[10] = {22, 16, 22, 21, 22, 22, 22, 22, 22, 22};
+
+ResetYbsHandles()
+{
+	int i;
+	for( i = 0; i < YBS_MAXGLYPH; i++ )
+	{
+		YbsT1[i] = 0;
+		YbsT2[i] = 0;
+	}
+	for( i = 0; i < YBS_MAXGLYPH3; i++ )
+		YbsT3[i] = 0;
+	YbsN1 = 0;
+	YbsN2 = 0;
+	YbsN3 = 0;
+}
+
+DestroyYbsText()
+{
+	int i;
+	for( i = 0; i < YBS_MAXGLYPH; i++ )
+	{
+		if( YbsT1[i] ) { Destroy( YbsT1[i] ); YbsT1[i] = 0; }
+		if( YbsT2[i] ) { Destroy( YbsT2[i] ); YbsT2[i] = 0; }
+	}
+	for( i = 0; i < YBS_MAXGLYPH3; i++ )
+	{
+		if( YbsT3[i] ) { Destroy( YbsT3[i] ); YbsT3[i] = 0; }
+	}
+	YbsN1 = 0;
+	YbsN2 = 0;
+	YbsN3 = 0;
+	YbsAnchorY = -99999;
+	YbsBonusSeen = -1;
+}
+
+CreateYbsGlyph( int iFrame, int x, int y )
+{
+	int dir = SendCommand( EXT_GETABSDIR, YBS_VID, iFrame );
+	int spr = CreateSprite( YBS_VID, x, y + AIM_DIGIT_Z, AIM_DIGIT_Z, dir );
+	if( spr )
+		Action( spr, ACT_SET_SCALE, YBS_SCALE, YBS_SCALE, 1000 );
+	return spr;
+}
+
+YbsPut( int iLine, int iFrame, int iAdv )
+{
+	int y = YbsY2v;
+	if( iLine == 0 )
+		y = YbsY1v;
+	else if( iLine == 2 )
+		y = YbsY3v;
+	int spr = CreateYbsGlyph( iFrame, YbsX, y );
+	if( iLine == 0 )
+	{
+		if( YbsN1 < YBS_MAXGLYPH ) { YbsT1[YbsN1] = spr; YbsN1++; }
+	}
+	else if( iLine == 2 )
+	{
+		if( YbsN3 < YBS_MAXGLYPH3 ) { YbsT3[YbsN3] = spr; YbsN3++; }
+	}
+	else
+	{
+		if( YbsN2 < YBS_MAXGLYPH ) { YbsT2[YbsN2] = spr; YbsN2++; }
+	}
+	YbsX += iAdv;
+}
+
+//小数点：100x112 字形的点已在基线上，不再下移
+YbsPutDot( int iLine, int iAdv )
+{
+	int y = YbsY2v;
+	if( iLine == 0 )
+		y = YbsY1v;
+	else if( iLine == 2 )
+		y = YbsY3v;
+	int spr = CreateYbsGlyph( YBSF_DOT, YbsX, y );
+	if( iLine == 0 )
+	{
+		if( YbsN1 < YBS_MAXGLYPH ) { YbsT1[YbsN1] = spr; YbsN1++; }
+	}
+	else if( iLine == 2 )
+	{
+		if( YbsN3 < YBS_MAXGLYPH3 ) { YbsT3[YbsN3] = spr; YbsN3++; }
+	}
+	else
+	{
+		if( YbsN2 < YBS_MAXGLYPH ) { YbsT2[YbsN2] = spr; YbsN2++; }
+	}
+	YbsX += iAdv;
+}
+
+//冒号 +（可选 + 号）+ 百分比数值 + %：iVal 为百分比×10（如 125 = 12.5%）
+YbsPutPct( int iLine, int iVal, int iPlus )
+{
+	int ip = iVal / 10;
+	int dec = iVal % 10;
+	int wFirst = YbsDigitW[ ip % 10 ];
+	if( ip >= 10 && ip < 100 )
+		wFirst = YbsDigitW[ ip / 10 ];
+	if( ip >= 100 )
+		wFirst = YbsDigitW[ ip / 100 ];
+	if( iPlus )
+	{
+		YbsPut( iLine, 6, ( 10 + YBS_PLUS_W ) / 2 + 3 );	//：
+		YbsPut( iLine, YBSF_PLUS, ( YBS_PLUS_W + wFirst ) / 2 + 3 );	//+
+	}
+	else
+	{
+		YbsPut( iLine, 6, ( 10 + wFirst ) / 2 + 3 );	//：
+	}
+	//末位数字之后的步进：小数位为 0 时不显示小数，直接走到 %
+	int wLast = YbsDigitW[ ip % 10 ];
+	int advLast = ( wLast + 10 ) / 2 + 1;
+	if( dec == 0 )
+		advLast = ( wLast + YBS_PCT_W ) / 2 + 3;
+	else
+		advLast = 12;	//小数点前收紧
+	//
+	if( ip >= 100 )
+	{
+		int a = ip / 100;
+		int b = ( ip / 10 ) % 10;
+		int c = ip % 10;
+		YbsPut( iLine, 7 + a, ( YbsDigitW[a] + YbsDigitW[b] ) / 2 + 3 );
+		YbsPut( iLine, 7 + b, ( YbsDigitW[b] + YbsDigitW[c] ) / 2 + 3 );
+		YbsPut( iLine, 7 + c, advLast );
+	}
+	else
+	if( ip >= 10 )
+	{
+		int b = ip / 10;
+		int c = ip % 10;
+		YbsPut( iLine, 7 + b, ( YbsDigitW[b] + YbsDigitW[c] ) / 2 + 3 );
+		YbsPut( iLine, 7 + c, advLast );
+	}
+	else
+	{
+		YbsPut( iLine, 7 + ip, advLast );
+	}
+	//小数位为 0 时，小数点和 0 都不显示（10.0% → 10%）
+	if( dec != 0 )
+	{
+		YbsPutDot( iLine, 12 );	//. 与前后数字收紧
+		YbsPut( iLine, 7 + dec, ( YbsDigitW[dec] + YBS_PCT_W ) / 2 + 3 );	//小数位
+	}
+	YbsPut( iLine, YBSF_PCT, 0 );	//%
+}
+
+YbsPutCountdown( int iLine, int iSec )
+{
+	int d0 = 0; int d1 = 0; int d2 = 0; int nd = 0;
+	if( iSec >= 100 )
+	{
+		d0 = iSec / 100; d1 = ( iSec / 10 ) % 10; d2 = iSec % 10; nd = 3;
+	}
+	else if( iSec >= 10 )
+	{
+		d0 = iSec / 10; d1 = iSec % 10; nd = 2;
+	}
+	else
+	{
+		d0 = iSec; nd = 1;
+	}
+	int k;
+	for( k = 0; k < nd; k++ )
+	{
+		int dv = d0;
+		if( k == 1 ) dv = d1;
+		if( k == 2 ) dv = d2;
+		int nextW = 21;	//字母 S
+		if( k + 1 < nd )
+		{
+			nextW = d1;
+			if( k + 1 == 2 ) nextW = d2;
+			nextW = YbsDigitW[nextW];
+		}
+		YbsPut( iLine, 7 + dv, ( YbsDigitW[dv] + nextW ) / 2 + 3 );
+	}
+	YbsPut( iLine, 17, 0 );
+	return nd + 1;
+}
+
+YbsHudTextTact()
+{
+	if( !GetVidData( YBS_VID, VID_EXIST ) )
+	{
+		DestroyYbsText();
+		return;
+	}
+	if( YbsMenuGenSeen != giEagleMenuGen )
+	{
+		DestroyYbsText();
+		YbsMenuGenSeen = giEagleMenuGen;
+	}
+	//按 TAB 隐藏状态栏时继续显示；只有菜单/非正常状态才隐藏
+	if( giMenuState != MT_NOMENU || GameState != GAME_NORMAL )
+	{
+		DestroyYbsText();
+		return;
+	}
+	//只有选择秘藏猎人才显示
+	int hero = HeroID[0];
+	if( !hero )
+	{
+		DestroyYbsText();
+		return;
+	}
+	int perk = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_SECRETSVISION );
+	if( perk <= 0 )
+	{
+		DestroyYbsText();
+		return;
+	}
+	//金币加成百分比（整数，如 12 = +12%）
+	int bonus = EagleBonusPct( perk );
+	int now = GetTime();
+	//标识冷却：爆发闪烁期间倒计时（5 秒 10 次），否则等待
+	int mode1 = 2;
+	int sec1 = 0;
+	if( giEagleBurstCount > 0 )
+	{
+		int el = now - giEagleBurstStart;
+		if( el < 0 ) el = 0;
+		if( el < 5000 )
+		{
+			mode1 = 1;
+			sec1 = ( 5000 - el + 999 ) / 1000;
+		}
+	}
+	//闪烁冷却：爆发结束后的冷却倒计时，否则就绪
+	int mode2 = 0;
+	int sec2 = 0;
+	int coolTotal = EagleCoolMs( perk );
+	if( giEagleCoolStart > 0 )
+	{
+		int el2 = now - giEagleCoolStart;
+		if( el2 >= 0 && el2 < coolTotal )
+		{
+			mode2 = 1;
+			sec2 = ( coolTotal - el2 + 999 ) / 1000;
+		}
+	}
+	//锚点：武器面板精灵（与技能 HUD 相同）
+	int ay = GetTalentHudAnchorY();
+	//技能/状态 HUD 未显示时，整块下移两行填补空白
+	if( !giJntsHudShown )
+		ay = ay + 58;
+	if( ( YbsT1[0] || YbsT2[0] || YbsT3[0] ) && YbsHeroSeen == hero && YbsPerkSeen == perk
+		&& YbsMode1 == mode1 && YbsSec1 == sec1 && YbsMode2 == mode2 && YbsSec2 == sec2
+		&& YbsBonusSeen == bonus && YbsAnchorY == ay )
+		return;
+	DestroyYbsText();
+	YbsY1v = ay + YBS_OFF_Y1;
+	YbsY2v = ay + YBS_OFF_Y2;
+	//第一行：标识冷却：<倒计时S | 等待>
+	YbsX = YBS_X + YBS_GLYPH_HALF;
+	YbsPut( 0, 0, 33 );	//标
+	YbsPut( 0, 1, 33 );	//识
+	YbsPut( 0, 4, 33 );	//冷
+	YbsPut( 0, 5, 23 );	//却
+	if( mode1 == 1 )
+	{
+		int wA = 22;
+		if( sec1 >= 100 )      wA = YbsDigitW[ sec1 / 100 ];
+		else if( sec1 >= 10 )  wA = YbsDigitW[ sec1 / 10 ];
+		else                   wA = YbsDigitW[ sec1 ];
+		YbsPut( 0, 6, ( 10 + wA ) / 2 + 3 );	//：
+		YbsPutCountdown( 0, sec1 );
+	}
+	else
+	{
+		YbsPut( 0, 6, 23 );	//：
+		YbsPut( 0, 20, 33 );	//等
+		YbsPut( 0, 21, 0 );	 //待
+	}
+	//第二行：闪烁冷却：<倒计时S | 就绪>
+	YbsX = YBS_X + YBS_GLYPH_HALF;
+	YbsPut( 1, 2, 33 );	//闪
+	YbsPut( 1, 3, 33 );	//烁
+	YbsPut( 1, 4, 33 );	//冷
+	YbsPut( 1, 5, 23 );	//却
+	if( mode2 == 1 )
+	{
+		int wB = 22;
+		if( sec2 >= 100 )      wB = YbsDigitW[ sec2 / 100 ];
+		else if( sec2 >= 10 )  wB = YbsDigitW[ sec2 / 10 ];
+		else                   wB = YbsDigitW[ sec2 ];
+		YbsPut( 1, 6, ( 10 + wB ) / 2 + 3 );	//：
+		YbsPutCountdown( 1, sec2 );
+	}
+	else
+	{
+		YbsPut( 1, 6, 23 );	//：
+		YbsPut( 1, 18, 33 );	//就
+		YbsPut( 1, 19, 0 );		//绪
+	}
+	//第三行（最上）：金币加成：+N%
+	YbsY3v = ay + YBS_OFF_Y3;
+	YbsX = YBS_X + YBS_GLYPH_HALF;
+	YbsPut( 2, YBSF_GOLD, 33 );		//金
+	YbsPut( 2, YBSF_COIN, 33 );		//币
+	YbsPut( 2, YBSF_ADD, 33 );		//加
+	YbsPut( 2, YBSF_BONUS, 33 );	//成
+	YbsPutPct( 2, bonus * 10, 1 );	//：+N%
+	YbsHeroSeen = hero;
+	YbsPerkSeen = perk;
+	YbsMode1 = mode1;
+	YbsSec1 = sec1;
+	YbsMode2 = mode2;
+	YbsSec2 = sec2;
+	YbsBonusSeen = bonus;
+	YbsAnchorY = ay;
+	Log( "YbsHud: perk=" + itoa( perk ) + " m1=" + itoa( mode1 ) + " s1=" + itoa( sec1 ) + " m2=" + itoa( mode2 ) + " s2=" + itoa( sec2 ) + " b=" + itoa( bonus ) + " y=" + itoa( ay ) );
+}
+
+
+//------------------------------------------------------------------------------------------
+// 左下角（技能 HUD 上方）：军火商人专属提示
+// vid 449 = jhsr.vid（100x112 带描边字形，缩放到 40x45）
+// 帧序：返0 现1 倍2 率3 伤4 害5 加6 成7 ：8 数字 0=9 … 9=18 S19 %20 .21 +22 次23 数24
+#define JSR_VID               449
+#define JSR_SCALE             400
+#define JSR_GLYPH_HALF        15	//首字“返”墨迹半宽（屏幕像素，40x45 字形）
+#define JSR_X                 12	//与下方技能 HUD 左对齐
+#define JSR_OFF_Y1            -143	//第一行
+#define JSR_OFF_Y2            -114	//第二行
+#define JSR_OFF_Y3            -172	//第三行（返现次数，最上）
+#define JSR_MAXGLYPH          12
+#define JSR_DOT_DY            0	//100x112 字形的点已在基线上，不再下移
+#define JSR_PLUS_W            21	//“+”字形墨迹宽（40x45 字形）
+
+static int JsrT1[JSR_MAXGLYPH] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int JsrT2[JSR_MAXGLYPH] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int JsrT3[JSR_MAXGLYPH] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int JsrN1 = 0;
+static int JsrN2 = 0;
+static int JsrN3 = 0;
+static int JsrX = 0;
+static int JsrY1v = 0;
+static int JsrY2v = 0;
+static int JsrY3v = 0;
+static int JsrHeroSeen = -1;
+static int JsrPerkSeen = -1;
+static int JsrVal1Seen = -1;
+static int JsrVal2Seen = -1;
+static int JsrRefundSeen = -1;
+static int JsrAnchorY = -99999;
+static int JsrMenuGenSeen = -1;
+
+//数字 0~9 的墨宽（40x45 字形，含 1px 描边）
+static int JsrDigitW[10] = {22, 16, 22, 21, 22, 22, 22, 22, 22, 22};
+
+ResetJsrHandles()
+{
+	int i;
+	for( i = 0; i < JSR_MAXGLYPH; i++ )
+	{
+		JsrT1[i] = 0;
+		JsrT2[i] = 0;
+		JsrT3[i] = 0;
+	}
+	JsrN1 = 0;
+	JsrN2 = 0;
+	JsrN3 = 0;
+}
+
+DestroyJsrText()
+{
+	int i;
+	for( i = 0; i < JSR_MAXGLYPH; i++ )
+	{
+		if( JsrT1[i] ) { Destroy( JsrT1[i] ); JsrT1[i] = 0; }
+		if( JsrT2[i] ) { Destroy( JsrT2[i] ); JsrT2[i] = 0; }
+		if( JsrT3[i] ) { Destroy( JsrT3[i] ); JsrT3[i] = 0; }
+	}
+	JsrN1 = 0;
+	JsrN2 = 0;
+	JsrN3 = 0;
+	JsrAnchorY = -99999;
+}
+
+CreateJsrGlyph( int iFrame, int x, int y )
+{
+	int dir = SendCommand( EXT_GETABSDIR, JSR_VID, iFrame );
+	int spr = CreateSprite( JSR_VID, x, y + AIM_DIGIT_Z, AIM_DIGIT_Z, dir );
+	if( spr )
+		Action( spr, ACT_SET_SCALE, JSR_SCALE, JSR_SCALE, 1000 );
+	return spr;
+}
+
+JsrPut( int iLine, int iFrame, int iAdv )
+{
+	int y = JsrY2v;
+	if( iLine == 0 )
+		y = JsrY1v;
+	else if( iLine == 2 )
+		y = JsrY3v;
+	int spr = CreateJsrGlyph( iFrame, JsrX, y );
+	if( iLine == 0 )
+	{
+		if( JsrN1 < JSR_MAXGLYPH ) { JsrT1[JsrN1] = spr; JsrN1++; }
+	}
+	else if( iLine == 2 )
+	{
+		if( JsrN3 < JSR_MAXGLYPH ) { JsrT3[JsrN3] = spr; JsrN3++; }
+	}
+	else
+	{
+		if( JsrN2 < JSR_MAXGLYPH ) { JsrT2[JsrN2] = spr; JsrN2++; }
+	}
+	JsrX += iAdv;
+}
+
+//小数点：单独绘制并下移，使其贴住数字基线
+JsrPutDot( int iLine, int iAdv )
+{
+	int y = JsrY2v;
+	if( iLine == 0 )
+		y = JsrY1v;
+	int spr = CreateJsrGlyph( 21, JsrX, y + JSR_DOT_DY );
+	if( iLine == 0 )
+	{
+		if( JsrN1 < JSR_MAXGLYPH ) { JsrT1[JsrN1] = spr; JsrN1++; }
+	}
+	else
+	{
+		if( JsrN2 < JSR_MAXGLYPH ) { JsrT2[JsrN2] = spr; JsrN2++; }
+	}
+	JsrX += iAdv;
+}
+
+//冒号 +（可选 + 号）+ 百分比数值 + %：iVal 为百分比×10（如 125 = 12.5%）
+JsrPutPct( int iLine, int iVal, int iPlus )
+{
+	int ip = iVal / 10;
+	int dec = iVal % 10;
+	int wFirst = JsrDigitW[ ip % 10 ];
+	if( ip >= 10 && ip < 100 )
+		wFirst = JsrDigitW[ ip / 10 ];
+	if( ip >= 100 )
+		wFirst = JsrDigitW[ ip / 100 ];
+	if( iPlus )
+	{
+		JsrPut( iLine, 8, ( 10 + JSR_PLUS_W ) / 2 + 3 );	//：
+		JsrPut( iLine, 22, ( JSR_PLUS_W + wFirst ) / 2 + 3 );	//+
+	}
+	else
+	{
+		JsrPut( iLine, 8, ( 10 + wFirst ) / 2 + 3 );	//：
+	}
+	//末位数字之后的步进：小数位为 0 时不显示小数，直接走到 %
+	int wLast = JsrDigitW[ ip % 10 ];
+	int advLast = ( wLast + 10 ) / 2 + 1;
+	if( dec == 0 )
+		advLast = ( wLast + 20 ) / 2 + 3;
+	else
+		advLast = 12;	//小数点前收紧
+	//
+	if( ip >= 100 )
+	{
+		int a = ip / 100;
+		int b = ( ip / 10 ) % 10;
+		int c = ip % 10;
+		JsrPut( iLine, 9 + a, ( JsrDigitW[a] + JsrDigitW[b] ) / 2 + 3 );
+		JsrPut( iLine, 9 + b, ( JsrDigitW[b] + JsrDigitW[c] ) / 2 + 3 );
+		JsrPut( iLine, 9 + c, advLast );
+	}
+	else
+	if( ip >= 10 )
+	{
+		int b = ip / 10;
+		int c = ip % 10;
+		JsrPut( iLine, 9 + b, ( JsrDigitW[b] + JsrDigitW[c] ) / 2 + 3 );
+		JsrPut( iLine, 9 + c, advLast );
+	}
+	else
+	{
+		JsrPut( iLine, 9 + ip, advLast );
+	}
+	//小数位为 0 时，小数点和 0 都不显示（10.0% → 10%）
+	if( dec != 0 )
+	{
+		JsrPutDot( iLine, 12 );	//. 与前后数字收紧
+		JsrPut( iLine, 9 + dec, ( JsrDigitW[dec] + 20 ) / 2 + 3 );	//小数位
+	}
+	JsrPut( iLine, 20, 0 );	//%
+}
+
+JsrHudTextTact()
+{
+	if( !GetVidData( JSR_VID, VID_EXIST ) )
+	{
+		DestroyJsrText();
+		return;
+	}
+	if( JsrMenuGenSeen != giEagleMenuGen )
+	{
+		DestroyJsrText();
+		JsrMenuGenSeen = giEagleMenuGen;
+	}
+	//按 TAB 隐藏状态栏时继续显示；只有菜单/非正常状态才隐藏
+	if( giMenuState != MT_NOMENU || GameState != GAME_NORMAL )
+	{
+		DestroyJsrText();
+		return;
+	}
+	//只有选择军火商人才显示
+	int hero = HeroID[0];
+	if( !hero )
+	{
+		DestroyJsrText();
+		return;
+	}
+	int perk = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_ADDMONEY );
+	if( perk <= 0 )
+	{
+		DestroyJsrText();
+		return;
+	}
+	//返现倍率×10 = 1000 - 折扣千分比（同 util_shop.lgc 的 ShopPricePermille；50 点 = 75 = 7.5%）
+	int t1 = perk * 3 / 2;
+	if( perk >= 200 )
+		t1 = 300;
+	//伤害加成×10 = perk/2（50 点 = 25 = 2.5%）
+	int t2 = perk / 2;
+	int refund = SHOP_DISC_MAX_REFUNDS - giShopDiscRefundCnt;
+	if( refund < 0 )
+		refund = 0;
+	//锚点：武器面板精灵（与技能 HUD 相同）
+	int ay = GetTalentHudAnchorY();
+	//技能/状态 HUD 未显示时，整块下移两行填补空白
+	if( !giJntsHudShown )
+		ay = ay + 58;
+	if( ( JsrT1[0] || JsrT2[0] || JsrT3[0] ) && JsrHeroSeen == hero && JsrPerkSeen == perk
+		&& JsrVal1Seen == t1 && JsrVal2Seen == t2 && JsrRefundSeen == refund && JsrAnchorY == ay )
+		return;
+	DestroyJsrText();
+	JsrY1v = ay + JSR_OFF_Y1;
+	JsrY2v = ay + JSR_OFF_Y2;
+	JsrY3v = ay + JSR_OFF_Y3;
+	//第三行（最上）：返现次数：<次数>次
+	JsrX = JSR_X + JSR_GLYPH_HALF;
+	JsrPut( 2, 0, 33 );	//返
+	JsrPut( 2, 1, 33 );	//现
+	JsrPut( 2, 23, 33 );	//次
+	JsrPut( 2, 24, 23 );	//数（末字步进与其它行一致，保证冒号对齐）
+	int wRef = JsrDigitW[ refund % 10 ];
+	JsrPut( 2, 8, ( 10 + wRef ) / 2 + 3 );	//：
+	JsrPut( 2, 9 + ( refund % 10 ), ( wRef + 25 ) / 2 + 3 );	//次数
+	JsrPut( 2, 23, 0 );	//次
+	//第一行：返现倍率：<百分比>%
+	JsrX = JSR_X + JSR_GLYPH_HALF;
+	JsrPut( 0, 0, 33 );	//返
+	JsrPut( 0, 1, 33 );	//现
+	JsrPut( 0, 2, 33 );	//倍
+	JsrPut( 0, 3, 23 );	//率
+	JsrPutPct( 0, t1, 0 );
+	//第二行：伤害加成：<百分比>%
+	JsrX = JSR_X + JSR_GLYPH_HALF;
+	JsrPut( 1, 4, 33 );	//伤
+	JsrPut( 1, 5, 33 );	//害
+	JsrPut( 1, 6, 33 );	//加
+	JsrPut( 1, 7, 23 );	//成
+	JsrPutPct( 1, t2, 1 );
+	JsrHeroSeen = hero;
+	JsrPerkSeen = perk;
+	JsrVal1Seen = t1;
+	JsrVal2Seen = t2;
+	JsrRefundSeen = refund;
+	JsrAnchorY = ay;
+	Log( "JsrHud: perk=" + itoa( perk ) + " cash=" + itoa( t1 ) + " dmg=" + itoa( t2 ) + " refund=" + itoa( refund ) + " y=" + itoa( ay ) );
+}
+
+
+//------------------------------------------------------------------------------------------
+// 左下角（技能 HUD 上方）：护甲工程专属提示
+// vid 470 = hjgc.vid（100x112 单色字形，缩放到 40x45 与下方 HUD 同字号）
+// 帧序：移0 速1 惩2 罚3 增4 益5 爆6 裂7 冲8 击9 就10 绪11 等12 待13 ：14
+//       数字 0=15 … 9=24 S25 %26 +27 -28 .29 不30 可31 用32 碎33 甲34 防35 护36 启37 用38
+#define HJGC_VID              470
+#define HJGC_SCALE            400		//100x112 → 40x45
+#define HJGC_GLYPH_HALF       13		//首字“移”墨迹半宽（屏幕像素）
+#define HJGC_X                12		//与下方技能 HUD 左对齐
+#define HJGC_OFF_YB           -114		//最底行
+#define HJGC_ROW_H            29		//行距
+#define HJGC_MAXGLYPH         12
+#define HJGC_GAP              16		//相邻字墨迹间隙（源图像素）
+
+static int HjgcT1[HJGC_MAXGLYPH] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int HjgcT2[HJGC_MAXGLYPH] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int HjgcT3[HJGC_MAXGLYPH] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int HjgcBuf[HJGC_MAXGLYPH];
+static int HjgcN1 = 0;
+static int HjgcN2 = 0;
+static int HjgcN3 = 0;
+static int HjgcX = 0;
+static int HjgcY1v = 0;	//最上行（碎甲防护）
+static int HjgcY2v = 0;	//中间行（移速）
+static int HjgcY3v = 0;	//最底行（爆裂冲击）
+static int HjgcHeroSeen = -1;
+static int HjgcPerkSeen = -1;
+static int HjgcBreakerSeen = -1;
+static int HjgcPctSeen = 0;
+static int HjgcBurstSeen = -1;
+static int HjgcReadySeen = -1;
+static int HjgcAnchorY = -99999;
+static int HjgcMenuGenSeen = -1;
+
+//每个字形的墨迹宽（100x112 源图，含描边）
+static int HjgcInkW[39] = {64,63,64,63,64,64,63,64,63,62,64,64,64,64,13,42,30,42,40,44,40,42,42,42,42,41,37,41,31,14,63,64,59,64,61,63,63,63,59};
+
+ResetHjgcHandles()
+{
+	int i;
+	for( i = 0; i < HJGC_MAXGLYPH; i++ )
+	{
+		HjgcT1[i] = 0;
+		HjgcT2[i] = 0;
+		HjgcT3[i] = 0;
+	}
+	HjgcN1 = 0;
+	HjgcN2 = 0;
+	HjgcN3 = 0;
+	HjgcAnchorY = -99999;
+}
+
+DestroyHjgcText()
+{
+	int i;
+	for( i = 0; i < HJGC_MAXGLYPH; i++ )
+	{
+		if( HjgcT1[i] ) { Destroy( HjgcT1[i] ); HjgcT1[i] = 0; }
+		if( HjgcT2[i] ) { Destroy( HjgcT2[i] ); HjgcT2[i] = 0; }
+		if( HjgcT3[i] ) { Destroy( HjgcT3[i] ); HjgcT3[i] = 0; }
+	}
+	HjgcN1 = 0;
+	HjgcN2 = 0;
+	HjgcN3 = 0;
+	HjgcAnchorY = -99999;
+}
+
+CreateHjgcGlyph( int iFrame, int x, int y )
+{
+	int dir = SendCommand( EXT_GETABSDIR, HJGC_VID, iFrame );
+	int spr = CreateSprite( HJGC_VID, x, y + AIM_DIGIT_Z, AIM_DIGIT_Z, dir );
+	if( spr )
+		Action( spr, ACT_SET_SCALE, HJGC_SCALE, HJGC_SCALE, 1000 );
+	return spr;
+}
+
+//画一个字并按下一字的墨迹宽推进中心距；iNext < 0 表示本行末字
+HjgcPut( int iLine, int iFrame, int iNext )
+{
+	int y = HjgcY3v;
+	if( iLine == 0 )
+		y = HjgcY1v;
+	else if( iLine == 1 )
+		y = HjgcY2v;
+	int spr = CreateHjgcGlyph( iFrame, HjgcX, y );
+	if( iLine == 0 )
+	{
+		if( HjgcN1 < HJGC_MAXGLYPH ) { HjgcT1[HjgcN1] = spr; HjgcN1++; }
+	}
+	else if( iLine == 1 )
+	{
+		if( HjgcN2 < HJGC_MAXGLYPH ) { HjgcT2[HjgcN2] = spr; HjgcN2++; }
+	}
+	else
+	{
+		if( HjgcN3 < HJGC_MAXGLYPH ) { HjgcT3[HjgcN3] = spr; HjgcN3++; }
+	}
+	if( iNext >= 0 )
+	{
+		int adv = ( HjgcInkW[iFrame] + HjgcInkW[iNext] ) / 2 + HJGC_GAP;
+		HjgcX += adv * HJGC_SCALE / 1000;
+	}
+}
+
+HjgcDrawBuf( int iLine, int iCnt )
+{
+	int i;
+	for( i = 0; i < iCnt; i++ )
+	{
+		int nf = -1;
+		if( i + 1 < iCnt )
+			nf = HjgcBuf[i+1];
+		HjgcPut( iLine, HjgcBuf[i], nf );
+	}
+}
+
+//百分比×10：正数显示“-”，负数显示“+”；小数位为 0 时不画小数点和 0
+HjgcAppendPct( int iN, int iVal )
+{
+	int gain = 0;
+	if( iVal < 0 )
+	{
+		gain = 1;
+		iVal = -iVal;
+	}
+	int ip = iVal / 10;
+	int dec = iVal % 10;
+	HjgcBuf[iN] = 14; iN++;	//：
+	if( gain )
+	{
+		HjgcBuf[iN] = 27; iN++;	//+
+	}
+	else
+	{
+		HjgcBuf[iN] = 28; iN++;	//-
+	}
+	if( ip >= 100 )
+	{
+		HjgcBuf[iN] = 15 + ip / 100; iN++;
+	}
+	if( ip >= 10 )
+	{
+		HjgcBuf[iN] = 15 + ( ip / 10 ) % 10; iN++;
+	}
+	HjgcBuf[iN] = 15 + ip % 10; iN++;
+	if( dec != 0 )
+	{
+		HjgcBuf[iN] = 29; iN++;	//.
+		HjgcBuf[iN] = 15 + dec; iN++;
+	}
+	HjgcBuf[iN] = 26; iN++;	//%
+	return iN;
+}
+
+HjgcHudTextTact()
+{
+	if( !GetVidData( HJGC_VID, VID_EXIST ) )
+	{
+		DestroyHjgcText();
+		return;
+	}
+	if( HjgcMenuGenSeen != giEagleMenuGen )
+	{
+		DestroyHjgcText();
+		HjgcMenuGenSeen = giEagleMenuGen;
+	}
+	//按 TAB 隐藏状态栏时继续显示；只有菜单/非正常状态才隐藏
+	if( giMenuState != MT_NOMENU || GameState != GAME_NORMAL )
+	{
+		DestroyHjgcText();
+		return;
+	}
+	int hero = HeroID[0];
+	if( !hero )
+	{
+		DestroyHjgcText();
+		return;
+	}
+	//只有选择护甲工程才显示
+	int perk = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_DARKVISION );
+	if( perk <= 0 )
+	{
+		DestroyHjgcText();
+		return;
+	}
+	int pct = g_iArmorHudSpdPct;
+	int burst = g_iArmorHudBurstArmor;
+	int ready = g_iArmorHudBurstReady;
+	if( !burst )
+		ready = -1;	//爆裂行隐藏时不比较就绪状态
+	int breaker = 0;
+	if( perk >= 50 && SendCommandA( -1, EXT_GETARMORID ) )
+		breaker = 1;	//碎甲防护（2 秒无敌）已激活且穿着护甲
+	//锚点：武器面板精灵（与技能 HUD 相同）
+	int ay = GetTalentHudAnchorY();
+	//技能/状态 HUD 未显示时，整块下移两行填补空白
+	if( !giJntsHudShown )
+		ay = ay + 58;
+	if( ( HjgcT1[0] || HjgcT2[0] || HjgcT3[0] ) && HjgcHeroSeen == hero && HjgcPerkSeen == perk
+	 && HjgcBreakerSeen == breaker && HjgcPctSeen == pct && HjgcBurstSeen == burst
+	 && HjgcReadySeen == ready && HjgcAnchorY == ay )
+		return;
+	DestroyHjgcText();
+	//从最底行往上排，保证下方不留空行
+	int yb = ay + HJGC_OFF_YB;
+	HjgcY1v = 0;
+	HjgcY2v = 0;
+	HjgcY3v = 0;
+	if( burst )
+	{
+		HjgcY3v = yb;
+		yb -= HJGC_ROW_H;
+	}
+	HjgcY2v = yb;
+	yb -= HJGC_ROW_H;
+	if( breaker )
+		HjgcY1v = yb;
+	//
+	//最上行：碎甲防护：启用（护甲工程 50 点后激活）
+	if( breaker )
+	{
+		int n0 = 0;
+		HjgcBuf[n0] = 33; n0++;	//碎
+		HjgcBuf[n0] = 34; n0++;	//甲
+		HjgcBuf[n0] = 35; n0++;	//防
+		HjgcBuf[n0] = 36; n0++;	//护
+		HjgcBuf[n0] = 14; n0++;	//：
+		HjgcBuf[n0] = 37; n0++;	//启
+		HjgcBuf[n0] = 38; n0++;	//用
+		HjgcX = HJGC_X + HJGC_GLYPH_HALF;
+		HjgcDrawBuf( 0, n0 );
+	}
+	//
+	//中间行：不穿护甲时隐藏；穿护甲时：
+	//   pct > 0 → 移速惩罚：-XX%
+	//   pct < 0 → 移速增益：+XX%
+	//   pct == 0 → 移速惩罚：/（无碍，天赋刚好抵消）
+	int n1 = 0;
+	if( g_iArmorHudRawPct > 0 )	//穿了有减速的护甲才显示
+	{
+		if( pct > 0 )
+		{
+			HjgcBuf[n1] = 0; n1++;	//移
+			HjgcBuf[n1] = 1; n1++;	//速
+			HjgcBuf[n1] = 2; n1++;	//惩
+			HjgcBuf[n1] = 3; n1++;	//罚
+			n1 = HjgcAppendPct( n1, pct * 10 );	//负号+数值+%
+		}
+		else if( pct < 0 )
+		{
+			HjgcBuf[n1] = 0; n1++;	//移
+			HjgcBuf[n1] = 1; n1++;	//速
+			HjgcBuf[n1] = 4; n1++;	//增
+			HjgcBuf[n1] = 5; n1++;	//益
+			n1 = HjgcAppendPct( n1, pct * 10 );	//负号转正+数值+%
+		}
+		else	// pct == 0
+		{
+			HjgcBuf[n1] = 0; n1++;	//移
+			HjgcBuf[n1] = 1; n1++;	//速
+			HjgcBuf[n1] = 2; n1++;	//惩
+			HjgcBuf[n1] = 3; n1++;	//罚
+			HjgcBuf[n1] = 14; n1++;	//：
+			HjgcBuf[n1] = 39; n1++;	// / 无碍
+		}
+		HjgcX = HJGC_X + HJGC_GLYPH_HALF;
+		HjgcDrawBuf( 1, n1 );
+	}
+	//
+	//最底行：爆裂冲击：就绪 / 等待 / 不可用（仅爆裂护甲显示）
+	if( burst )
+	{
+		int n2 = 0;
+		HjgcBuf[n2] = 6; n2++;	//爆
+		HjgcBuf[n2] = 7; n2++;	//裂
+		HjgcBuf[n2] = 8; n2++;	//冲
+		HjgcBuf[n2] = 9; n2++;	//击
+		HjgcBuf[n2] = 14; n2++;	//：
+		if( ready == 1 )
+		{
+			HjgcBuf[n2] = 10; n2++;	//就
+			HjgcBuf[n2] = 11; n2++;	//绪
+		}
+		else if( ready == 2 )
+		{
+			HjgcBuf[n2] = 30; n2++;	//不
+			HjgcBuf[n2] = 31; n2++;	//可
+			HjgcBuf[n2] = 32; n2++;	//用
+		}
+		else
+		{
+			HjgcBuf[n2] = 12; n2++;	//等
+			HjgcBuf[n2] = 13; n2++;	//待
+		}
+		HjgcX = HJGC_X + HJGC_GLYPH_HALF;
+		HjgcDrawBuf( 2, n2 );
+	}
+	HjgcHeroSeen = hero;
+	HjgcPerkSeen = perk;
+	HjgcBreakerSeen = breaker;
+	HjgcPctSeen = pct;
+	HjgcBurstSeen = burst;
+	HjgcReadySeen = ready;
+	HjgcAnchorY = ay;
+	Log( "HjgcHud: perk=" + itoa( perk ) + " breaker=" + itoa( breaker ) + " spd=" + itoa( pct ) + " burst=" + itoa( burst ) + " ready=" + itoa( ready ) + " y=" + itoa( ay ) );
+}
+
+
+//------------------------------------------------------------------------------------------
+// 左下角（技能 HUD 上方）：嗜血屠夫专属提示
+// vid 457 = sxtf.vid（40x45 带描边字形，单色）
+// 帧序：吸0 血1 量2 冷3 却4 ：5 数字 0=6 … 9=15 S16 H17 P18 就19 绪20 防21 御22 抗23 性24 点25
+#define SXTF_VID              457
+#define SXTF_SCALE            400		//457.vid 为 100x112，缩放到 40x45
+#define SXTF_GLYPH_HALF       13	//首字“吸”墨迹半宽（屏幕像素）
+#define SXTF_X                16	//与下方技能 HUD 左对齐（紫字实测比红字左偏 4px）
+#define SXTF_OFF_Y1           -143	//第一行（吸血血量）
+#define SXTF_OFF_Y2           -114	//第二行（吸血冷却）
+#define SXTF_OFF_Y3           -172	//第三行（防御抗性，最上）
+#define SXTF_MAXGLYPH         12
+//“就绪”使用 457 自带字形
+#define SXT_READY_JIU         19
+#define SXT_READY_XU          20
+
+static int SxtT1[SXTF_MAXGLYPH] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int SxtT2[SXTF_MAXGLYPH] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int SxtT3[SXTF_MAXGLYPH] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int SxtN1 = 0;
+static int SxtN2 = 0;
+static int SxtN3 = 0;
+static int SxtX = 0;
+static int SxtY1v = 0;
+static int SxtY2v = 0;
+static int SxtY3v = 0;
+static int SxtHeroSeen = -1;
+static int SxtPerkSeen = -1;
+static int SxtResistSeen = -1;
+static int SxtHealSeen = -1;
+static int SxtCoolSeen = -1;
+static int SxtModeSeen = -1;	//0 就绪 1 倒计时
+static int SxtSecSeen = -1;
+static int SxtAnchorY = -99999;
+static int SxtMenuGenSeen = -1;
+
+//数字 0~9 的墨宽（40x45 字形，含 1px 描边）
+static int SxtDigitW[10] = {22, 16, 22, 21, 22, 22, 22, 22, 22, 22};
+
+ResetSxtHandles()
+{
+	int i;
+	for( i = 0; i < SXTF_MAXGLYPH; i++ )
+	{
+		SxtT1[i] = 0;
+		SxtT2[i] = 0;
+		SxtT3[i] = 0;
+	}
+	SxtN1 = 0;
+	SxtN2 = 0;
+	SxtN3 = 0;
+}
+
+DestroySxtText()
+{
+	int i;
+	for( i = 0; i < SXTF_MAXGLYPH; i++ )
+	{
+		if( SxtT1[i] ) { Destroy( SxtT1[i] ); SxtT1[i] = 0; }
+		if( SxtT2[i] ) { Destroy( SxtT2[i] ); SxtT2[i] = 0; }
+		if( SxtT3[i] ) { Destroy( SxtT3[i] ); SxtT3[i] = 0; }
+	}
+	SxtN1 = 0;
+	SxtN2 = 0;
+	SxtN3 = 0;
+	SxtAnchorY = -99999;
+}
+
+CreateSxtGlyph( int iFrame, int x, int y )
+{
+	int dir = SendCommand( EXT_GETABSDIR, SXTF_VID, iFrame );
+	int spr = CreateSprite( SXTF_VID, x, y + AIM_DIGIT_Z, AIM_DIGIT_Z, dir );
+	if( spr )
+		Action( spr, ACT_SET_SCALE, SXTF_SCALE, SXTF_SCALE, 1000 );
+	return spr;
+}
+
+SxtPut( int iLine, int iFrame, int iAdv )
+{
+	int y = SxtY2v;
+	if( iLine == 0 )
+		y = SxtY1v;
+	else if( iLine == 2 )
+		y = SxtY3v;
+	int spr = CreateSxtGlyph( iFrame, SxtX, y );
+	if( iLine == 0 )
+	{
+		if( SxtN1 < SXTF_MAXGLYPH ) { SxtT1[SxtN1] = spr; SxtN1++; }
+	}
+	else if( iLine == 1 )
+	{
+		if( SxtN2 < SXTF_MAXGLYPH ) { SxtT2[SxtN2] = spr; SxtN2++; }
+	}
+	else
+	{
+		if( SxtN3 < SXTF_MAXGLYPH ) { SxtT3[SxtN3] = spr; SxtN3++; }
+	}
+	SxtX += iAdv;
+}
+
+//画数字，iTrailW 为最后一位后面字符的墨宽（H / S）
+SxtPutNumber( int iLine, int iVal, int iTrailW )
+{
+	int nd = 1;
+	if( iVal >= 100 )
+		nd = 3;
+	else
+	if( iVal >= 10 )
+		nd = 2;
+	int p = 1;
+	int j;
+	for( j = 1; j < nd; j++ )
+		p = p * 10;
+	int k;
+	for( k = 0; k < nd; k++ )
+	{
+		int dv = ( iVal / p ) % 10;
+		int nextW = iTrailW;
+		if( k + 1 < nd )
+		{
+			int p2 = p / 10;
+			nextW = SxtDigitW[ ( iVal / p2 ) % 10 ];
+		}
+		SxtPut( iLine, 6 + dv, ( SxtDigitW[dv] + nextW ) / 2 + 3 );
+		p = p / 10;
+	}
+}
+
+SxtHudTextTact()
+{
+	if( !GetVidData( SXTF_VID, VID_EXIST ) )
+	{
+		DestroySxtText();
+		return;
+	}
+	if( SxtMenuGenSeen != giEagleMenuGen )
+	{
+		DestroySxtText();
+		SxtMenuGenSeen = giEagleMenuGen;
+	}
+	//按 TAB 隐藏状态栏时继续显示计时；只有菜单/非正常状态才隐藏
+	if( giMenuState != MT_NOMENU || GameState != GAME_NORMAL )
+	{
+		DestroySxtText();
+		return;
+	}
+	//只有选择嗜血屠夫才显示
+	int hero = HeroID[0];
+	if( !hero )
+	{
+		DestroySxtText();
+		return;
+	}
+	int perk = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_VAMPIRE );
+	if( perk <= 0 )
+	{
+		DestroySxtText();
+		return;
+	}
+	//每次击杀回血量（与 common_perks.lgc 的 OnEnemyKill 共用 VampireHealPct）
+	int heal = VampireHealPct( perk );
+	//回血冷却（秒，四舍五入）
+	int coolSec = ( VampireCoolMs( perk ) + 500 ) / 1000;
+	//防御抗性：每 5 点 +1%，最多 40%
+	int resist = perk / 5;
+	if( resist > 40 )
+		resist = 40;
+	//冷却状态：0 就绪 1 倒计时
+	int mode = 0;
+	int sec = 0;
+	if( giVampireCoolStart > 0 )
+	{
+		int coolTotal = VampireCoolMs( perk );
+		int elapsed = GetTime() - giVampireCoolStart;
+		if( elapsed >= 0 && elapsed < coolTotal )
+		{
+			mode = 1;
+			sec = ( coolTotal - elapsed + 999 ) / 1000;
+		}
+	}
+	//锚点：武器面板精灵（与技能 HUD 相同）
+	int ay = GetTalentHudAnchorY();
+	//技能/状态 HUD 未显示时，整块下移两行填补空白
+	if( !giJntsHudShown )
+		ay = ay + 58;
+	if( ( SxtT1[0] || SxtT2[0] || SxtT3[0] ) && SxtHeroSeen == hero && SxtPerkSeen == perk
+		&& SxtResistSeen == resist && SxtHealSeen == heal && SxtCoolSeen == coolSec
+		&& SxtModeSeen == mode && SxtSecSeen == sec && SxtAnchorY == ay )
+		return;
+	DestroySxtText();
+	SxtY1v = ay + SXTF_OFF_Y1;
+	SxtY2v = ay + SXTF_OFF_Y2;
+	SxtY3v = ay + SXTF_OFF_Y3;
+	//第三行（最上）：防御抗性：N点
+	SxtX = SXTF_X + SXTF_GLYPH_HALF;
+	SxtPut( 2, 21, 33 );	//防
+	SxtPut( 2, 22, 33 );	//御
+	SxtPut( 2, 23, 33 );	//抗
+	SxtPut( 2, 24, 23 );	//性
+	int wR = SxtDigitW[ resist % 10 ];
+	if( resist >= 10 )
+		wR = SxtDigitW[ resist / 10 ];
+	SxtPut( 2, 5, ( 10 + wR ) / 2 + 3 );	//：
+	SxtPutNumber( 2, resist, 26 );
+	SxtPut( 2, 25, 0 );	//点
+	//第一行：吸血血量：<N>HP
+	SxtX = SXTF_X + SXTF_GLYPH_HALF;
+	SxtPut( 0, 0, 33 );	//吸
+	SxtPut( 0, 1, 33 );	//血
+	SxtPut( 0, 1, 33 );	//血
+	SxtPut( 0, 2, 23 );	//量
+	int wA = SxtDigitW[ heal % 10 ];
+	if( heal >= 10 && heal < 100 )
+		wA = SxtDigitW[ heal / 10 ];
+	if( heal >= 100 )
+		wA = SxtDigitW[ heal / 100 ];
+	SxtPut( 0, 5, ( 10 + wA ) / 2 + 3 );	//：
+	SxtPutNumber( 0, heal, 22 );
+	SxtPut( 0, 17, 25 );	//H
+	SxtPut( 0, 18, 0 );	//P
+	//第二行：吸血冷却：<倒计时S | 就绪>
+	SxtX = SXTF_X + SXTF_GLYPH_HALF;
+	SxtPut( 1, 0, 33 );	//吸
+	SxtPut( 1, 1, 33 );	//血
+	SxtPut( 1, 3, 33 );	//冷
+	SxtPut( 1, 4, 23 );	//却
+	if( mode == 1 )
+	{
+		int wB = SxtDigitW[ sec % 10 ];
+		if( sec >= 10 )
+			wB = SxtDigitW[ sec / 10 ];
+		SxtPut( 1, 5, ( 10 + wB ) / 2 + 3 );	//：
+		SxtPutNumber( 1, sec, 21 );
+		SxtPut( 1, 16, 0 );	//S
+	}
+	else
+	{
+		SxtPut( 1, 5, 23 );	//：
+		SxtPut( 1, SXT_READY_JIU, 33 );	//就
+		SxtPut( 1, SXT_READY_XU, 0 );	//绪
+	}
+	SxtHeroSeen = hero;
+	SxtPerkSeen = perk;
+	SxtResistSeen = resist;
+	SxtHealSeen = heal;
+	SxtCoolSeen = coolSec;
+	SxtModeSeen = mode;
+	SxtSecSeen = sec;
+	SxtAnchorY = ay;
+	Log( "SxtHud: perk=" + itoa( perk ) + " resist=" + itoa( resist ) + " heal=" + itoa( heal ) + " cool=" + itoa( coolSec ) + " m=" + itoa( mode ) + " s=" + itoa( sec ) + " y=" + itoa( ay ) );
+}
+
+
+//------------------------------------------------------------------------------------------
+// 左下角（技能 HUD 上方）：枪械专家专属提示（四行；子弹时间期间五行）
+// vid 465 = qxzj.vid（100x112 带描边字形，缩放到 40x45）
+// 帧序：伤0 害1 加2 成3 射4 速5 快6 换7 弹8 速9 +10 ：11 .12 %13 数字 0=14 … 9=23 备用5=24 防25 御26 抗27 性28 点29 备30
+#define QXZ_VID               465
+#define QXZ_SCALE             400	//100x112 字形缩放到 40x45
+#define QXZ_GLYPH_HALF        15	//首字“伤”墨迹半宽（屏幕像素，40x45 字形）
+#define QXZ_X                 12	//与下方技能 HUD 左对齐
+#define QXZ_OFF_Y1            -201	//第一行
+#define QXZ_OFF_Y2            -172	//第二行
+#define QXZ_OFF_Y3            -143	//第三行
+#define QXZ_OFF_Y4            -114	//第四行（备弹加成）
+#define QXZ_OFF_A1            -230	//子弹时间期间（五行）第一行
+#define QXZ_OFF_A2            -201	//五行时第二行
+#define QXZ_OFF_A3            -172	//五行时第三行
+#define QXZ_OFF_A4            -143	//五行时第四行（备弹加成）
+#define QXZ_OFF_A5            -114	//五行时第五行（防御抗性）
+#define QXZF_BEI              30	//“备”字形帧号
+#define QXZ_MAXGLYPH          12
+#define QXZ_DOT_DY            0	//小数点字形本身已贴近基线，不再额外下移
+#define QXZ_PLUS_W            21	//“+”字形墨迹宽（40x45 字形）
+
+static int QxzT1[QXZ_MAXGLYPH] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int QxzT2[QXZ_MAXGLYPH] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int QxzT3[QXZ_MAXGLYPH] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int QxzT4[QXZ_MAXGLYPH] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int QxzT5[QXZ_MAXGLYPH] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int QxzN1 = 0;
+static int QxzN2 = 0;
+static int QxzN3 = 0;
+static int QxzN4 = 0;
+static int QxzN5 = 0;
+static int QxzX = 0;
+static int QxzY1v = 0;
+static int QxzY2v = 0;
+static int QxzY3v = 0;
+static int QxzY4v = 0;
+static int QxzY5v = 0;
+static int QxzHeroSeen = -1;
+static int QxzPerkSeen = -1;
+static int QxzDmgSeen = -1;
+static int QxzFireSeen = -1;
+static int QxzReloadSeen = -1;
+static int QxzResistSeen = -1;
+static int QxzAmmoSeen = -1;
+static int QxzAnchorY = -99999;
+static int QxzMenuGenSeen = -1;
+
+//数字 0~9 的墨宽（40x45 字形，含 1px 描边）
+static int QxzDigitW[10] = {22, 16, 22, 21, 22, 22, 22, 22, 22, 22};
+
+ResetQxzHandles()
+{
+	int i;
+	for( i = 0; i < QXZ_MAXGLYPH; i++ )
+	{
+		QxzT1[i] = 0;
+		QxzT2[i] = 0;
+		QxzT3[i] = 0;
+		QxzT4[i] = 0;
+		QxzT5[i] = 0;
+	}
+	QxzN1 = 0;
+	QxzN2 = 0;
+	QxzN3 = 0;
+	QxzN4 = 0;
+	QxzN5 = 0;
+}
+
+DestroyQxzText()
+{
+	int i;
+	for( i = 0; i < QXZ_MAXGLYPH; i++ )
+	{
+		if( QxzT1[i] ) { Destroy( QxzT1[i] ); QxzT1[i] = 0; }
+		if( QxzT2[i] ) { Destroy( QxzT2[i] ); QxzT2[i] = 0; }
+		if( QxzT3[i] ) { Destroy( QxzT3[i] ); QxzT3[i] = 0; }
+		if( QxzT4[i] ) { Destroy( QxzT4[i] ); QxzT4[i] = 0; }
+		if( QxzT5[i] ) { Destroy( QxzT5[i] ); QxzT5[i] = 0; }
+	}
+	QxzN1 = 0;
+	QxzN2 = 0;
+	QxzN3 = 0;
+	QxzN4 = 0;
+	QxzN5 = 0;
+	QxzAnchorY = -99999;
+}
+
+CreateQxzGlyph( int iFrame, int x, int y )
+{
+	int dir = SendCommand( EXT_GETABSDIR, QXZ_VID, iFrame );
+	int spr = CreateSprite( QXZ_VID, x, y + AIM_DIGIT_Z, AIM_DIGIT_Z, dir );
+	if( spr )
+		Action( spr, ACT_SET_SCALE, QXZ_SCALE, QXZ_SCALE, 1000 );
+	return spr;
+}
+
+QxzPut( int iLine, int iFrame, int iAdv, int iDy = 0 )
+{
+	int y = QxzY5v;
+	if( iLine == 0 )
+		y = QxzY1v;
+	else
+	if( iLine == 1 )
+		y = QxzY2v;
+	else
+	if( iLine == 2 )
+		y = QxzY3v;
+	else
+	if( iLine == 3 )
+		y = QxzY4v;
+	int spr = CreateQxzGlyph( iFrame, QxzX, y + iDy );
+	if( iLine == 0 )
+	{
+		if( QxzN1 < QXZ_MAXGLYPH ) { QxzT1[QxzN1] = spr; QxzN1++; }
+	}
+	else
+	if( iLine == 1 )
+	{
+		if( QxzN2 < QXZ_MAXGLYPH ) { QxzT2[QxzN2] = spr; QxzN2++; }
+	}
+	else
+	if( iLine == 2 )
+	{
+		if( QxzN3 < QXZ_MAXGLYPH ) { QxzT3[QxzN3] = spr; QxzN3++; }
+	}
+	else
+	if( iLine == 3 )
+	{
+		if( QxzN4 < QXZ_MAXGLYPH ) { QxzT4[QxzN4] = spr; QxzN4++; }
+	}
+	else
+	{
+		if( QxzN5 < QXZ_MAXGLYPH ) { QxzT5[QxzN5] = spr; QxzN5++; }
+	}
+	QxzX += iAdv;
+}
+
+//小数点：单独绘制并下移，使其贴住数字基线
+QxzPutDot( int iLine, int iAdv )
+{
+	int y = QxzY5v;
+	if( iLine == 0 )
+		y = QxzY1v;
+	else
+	if( iLine == 1 )
+		y = QxzY2v;
+	else
+	if( iLine == 2 )
+		y = QxzY3v;
+	else
+	if( iLine == 3 )
+		y = QxzY4v;
+	int spr = CreateQxzGlyph( 12, QxzX, y + QXZ_DOT_DY );
+	if( iLine == 0 )
+	{
+		if( QxzN1 < QXZ_MAXGLYPH ) { QxzT1[QxzN1] = spr; QxzN1++; }
+	}
+	else
+	if( iLine == 1 )
+	{
+		if( QxzN2 < QXZ_MAXGLYPH ) { QxzT2[QxzN2] = spr; QxzN2++; }
+	}
+	else
+	if( iLine == 2 )
+	{
+		if( QxzN3 < QXZ_MAXGLYPH ) { QxzT3[QxzN3] = spr; QxzN3++; }
+	}
+	else
+	if( iLine == 3 )
+	{
+		if( QxzN4 < QXZ_MAXGLYPH ) { QxzT4[QxzN4] = spr; QxzN4++; }
+	}
+	else
+	{
+		if( QxzN5 < QXZ_MAXGLYPH ) { QxzT5[QxzN5] = spr; QxzN5++; }
+	}
+	QxzX += iAdv;
+}
+
+//冒号 +（可选 + 号）+ 百分比数值 + %：iVal 为百分比×10（如 225 = 22.5%）
+QxzPutPct( int iLine, int iVal, int iPlus )
+{
+	int ip = iVal / 10;
+	int dec = iVal % 10;
+	int wFirst = QxzDigitW[ ip % 10 ];
+	if( ip >= 10 && ip < 100 )
+		wFirst = QxzDigitW[ ip / 10 ];
+	if( ip >= 100 )
+		wFirst = QxzDigitW[ ip / 100 ];
+	if( iPlus )
+	{
+		QxzPut( iLine, 11, ( 10 + QXZ_PLUS_W ) / 2 + 3 );	//：
+		QxzPut( iLine, 10, ( QXZ_PLUS_W + wFirst ) / 2 + 3 );	//+
+	}
+	else
+	{
+		QxzPut( iLine, 11, ( 10 + wFirst ) / 2 + 3 );	//：
+	}
+	//末位数字之后的步进：小数位为 0 时不显示小数，直接走到 %
+	int wLast = QxzDigitW[ ip % 10 ];
+	int advLast = ( wLast + 10 ) / 2 + 1;
+	if( dec == 0 )
+		advLast = ( wLast + 20 ) / 2 + 3;
+	//
+	if( ip >= 100 )
+	{
+		int a = ip / 100;
+		int b = ( ip / 10 ) % 10;
+		int c = ip % 10;
+		QxzPut( iLine, 14 + a, ( QxzDigitW[a] + QxzDigitW[b] ) / 2 + 3 );
+		QxzPut( iLine, 14 + b, ( QxzDigitW[b] + QxzDigitW[c] ) / 2 + 3 );
+		QxzPut( iLine, 14 + c, advLast );
+	}
+	else
+	if( ip >= 10 )
+	{
+		int b = ip / 10;
+		int c = ip % 10;
+		QxzPut( iLine, 14 + b, ( QxzDigitW[b] + QxzDigitW[c] ) / 2 + 3 );
+		QxzPut( iLine, 14 + c, advLast );
+	}
+	else
+	{
+		QxzPut( iLine, 14 + ip, advLast );
+	}
+	//小数位为 0 时，小数点和 0 都不显示（15.0% → 15%）
+	if( dec != 0 )
+	{
+		QxzPutDot( iLine, ( 10 + QxzDigitW[dec] ) / 2 + 1 );	//.
+		QxzPut( iLine, 14 + dec, ( QxzDigitW[dec] + 20 ) / 2 + 3 );	//小数位
+	}
+	QxzPut( iLine, 13, 0 );	//%
+}
+
+QxzHudTextTact()
+{
+	if( !GetVidData( QXZ_VID, VID_EXIST ) )
+	{
+		DestroyQxzText();
+		return;
+	}
+	if( QxzMenuGenSeen != giEagleMenuGen )
+	{
+		DestroyQxzText();
+		QxzMenuGenSeen = giEagleMenuGen;
+	}
+	//按 TAB 隐藏状态栏时继续显示；只有菜单/非正常状态才隐藏
+	if( giMenuState != MT_NOMENU || GameState != GAME_NORMAL )
+	{
+		DestroyQxzText();
+		return;
+	}
+	//只有选择枪械专家才显示
+	int hero = HeroID[0];
+	if( !hero )
+	{
+		DestroyQxzText();
+		return;
+	}
+	int perk = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_HYPNOSIS );
+	if( perk <= 0 )
+	{
+		DestroyQxzText();
+		return;
+	}
+	//新公式：50→10%, 100→15%, 150→20%, 200→25%
+	//QxzPutPct 要求输入值 ×10（内部会 /10 取整、%10 取小数）
+	int dmg = GunPerkToPercent( perk ) * 10;
+	int fire = dmg;
+	int reload = dmg;
+	//子弹时间期间的防御抗性点数（0 = 未激活；激活时为 40）
+	int resistPts = g_iGunSlowResist;
+	//备弹上限加成（单位 0.1%：50点=75→7.5%，100点=150→15%，150点=225→22.5%，200点=300→30%）
+	int ammoPct10 = perk * 3 / 2;
+	//锚点：武器面板精灵（与技能 HUD 相同）
+	int ay = GetTalentHudAnchorY();
+	//技能/状态 HUD 未显示时，整块下移两行填补空白
+	if( !giJntsHudShown )
+		ay = ay + 58;
+	if( ( QxzT1[0] || QxzT2[0] || QxzT3[0] || QxzT4[0] || QxzT5[0] ) && QxzHeroSeen == hero && QxzPerkSeen == perk
+		&& QxzDmgSeen == dmg && QxzFireSeen == fire && QxzReloadSeen == reload
+		&& QxzResistSeen == resistPts && QxzAmmoSeen == ammoPct10 && QxzAnchorY == ay )
+		return;
+	DestroyQxzText();
+	//子弹时间激活时多一行"防御抗性"，整块上移一行，避免压到下方技能/状态行
+	if( resistPts > 0 )
+	{
+		QxzY1v = ay + QXZ_OFF_A1;
+		QxzY2v = ay + QXZ_OFF_A2;
+		QxzY3v = ay + QXZ_OFF_A3;
+		QxzY4v = ay + QXZ_OFF_A4;
+		QxzY5v = ay + QXZ_OFF_A5;
+	}
+	else
+	{
+		QxzY1v = ay + QXZ_OFF_Y1;
+		QxzY2v = ay + QXZ_OFF_Y2;
+		QxzY3v = ay + QXZ_OFF_Y3;
+		QxzY4v = ay + QXZ_OFF_Y4;
+	}
+	//第一行：伤害加成：+<百分比>%
+	QxzX = QXZ_X + QXZ_GLYPH_HALF;
+	QxzPut( 0, 0, 33 );	//伤
+	QxzPut( 0, 1, 33 );	//害
+	QxzPut( 0, 2, 33 );	//加
+	QxzPut( 0, 3, 23 );	//成
+	QxzPutPct( 0, dmg, 1 );
+	//第二行：射速加快：+<百分比>%
+	QxzX = QXZ_X + QXZ_GLYPH_HALF;
+	QxzPut( 1, 4, 33 );	//射
+	QxzPut( 1, 5, 33 );	//速
+	QxzPut( 1, 2, 33 );	//加
+	QxzPut( 1, 6, 23 );	//快
+	QxzPutPct( 1, fire, 1 );
+	//第三行：换弹加速：<百分比>%
+	QxzX = QXZ_X + QXZ_GLYPH_HALF;
+	QxzPut( 2, 7, 33 );	//换
+	QxzPut( 2, 8, 33 );	//弹
+	QxzPut( 2, 2, 33 );	//加
+	QxzPut( 2, 9, 23 );	//速
+	QxzPutPct( 2, reload, 1 );
+	//第四行：备弹加成：+<百分比>%
+	QxzX = QXZ_X + QXZ_GLYPH_HALF;
+	QxzPut( 3, QXZF_BEI, 33 );	//备
+	QxzPut( 3, 8, 33 );	//弹
+	QxzPut( 3, 2, 33 );	//加
+	QxzPut( 3, 3, 23 );	//成
+	QxzPutPct( 3, ammoPct10, 1 );
+	//第五行（仅子弹时间期间）：防御抗性：+<n>点
+	if( resistPts > 0 )
+	{
+		QxzX = QXZ_X + QXZ_GLYPH_HALF;
+		QxzPut( 4, 25, 33 );	//防
+		QxzPut( 4, 26, 33 );	//御
+		QxzPut( 4, 27, 33 );	//抗
+		QxzPut( 4, 28, 23 );	//性
+		int rgA = resistPts / 10;
+		int rgB = resistPts % 10;
+		int wColR = QxzDigitW[ rgA ];
+		QxzPut( 4, 11, ( 10 + QXZ_PLUS_W ) / 2 + 3 );	//：
+		QxzPut( 4, 10, ( QXZ_PLUS_W + wColR ) / 2 + 3 );	//+
+		if( resistPts >= 10 )
+		{
+			QxzPut( 4, 14 + rgA, ( QxzDigitW[rgA] + QxzDigitW[rgB] ) / 2 + 3 );
+			QxzPut( 4, 14 + rgB, ( QxzDigitW[rgB] + 20 ) / 2 + 3 );
+		}
+		else
+		{
+			QxzPut( 4, 14 + resistPts, ( QxzDigitW[rgB] + 20 ) / 2 + 3 );
+		}
+		QxzPut( 4, 29, 0 );	//点
+	}
+	QxzHeroSeen = hero;
+	QxzPerkSeen = perk;
+	QxzDmgSeen = dmg;
+	QxzFireSeen = fire;
+	QxzReloadSeen = reload;
+	QxzResistSeen = resistPts;
+	QxzAmmoSeen = ammoPct10;
+	QxzAnchorY = ay;
+	Log( "QxzHud: perk=" + itoa( perk ) + " dmg=" + itoa( dmg ) + " fire=" + itoa( fire ) + " y=" + itoa( ay ) );
+}
+
+
