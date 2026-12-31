@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.31.0907",
+  "version": "2026.12.31.0909",
   "base": "Gamedata",
   "files": [
     {
@@ -16,6 +16,46 @@
       "path": "men/perk.men",
       "md5": "35fdfa0b293594a1170d4784d021af5b",
       "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXRE/new/main/Gamedata/men/perk.men"
+    },
+    {
+      "path": "scripts/monsters.lgc",
+      "md5": "5c8f48c00843f558c3b46449d913110e",
+      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXRE/new/main/Gamedata/scripts/monsters.lgc"
+    },
+    {
+      "path": "scripts/hero.lgc",
+      "md5": "5edab95ab37a0e81fa05998822981688",
+      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXRE/new/main/Gamedata/scripts/hero.lgc"
+    },
+    {
+      "path": "scripts/const/const_perks.lgc",
+      "md5": "1e61ff185eb0d92a25485867fe6ff78e",
+      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXRE/new/main/Gamedata/scripts/const/const_perks.lgc"
+    },
+    {
+      "path": "scripts/const/const.lgc",
+      "md5": "7832235f328b7afcff249ae444f607b2",
+      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXRE/new/main/Gamedata/scripts/const/const.lgc"
+    },
+    {
+      "path": "scripts/common/common_perks.lgc",
+      "md5": "e7d9711656c76b52078d08b7705c38c4",
+      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXRE/new/main/Gamedata/scripts/common/common_perks.lgc"
+    },
+    {
+      "path": "scripts/common/common_defs.lgc",
+      "md5": "d1f9a8ab34bc9a090df1f32d532b5b0a",
+      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXRE/new/main/Gamedata/scripts/common/common_defs.lgc"
+    },
+    {
+      "path": "scripts/common/common_charscreen.lgc",
+      "md5": "b3bb8a06bf6292b17f2f665b2e54fede",
+      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXRE/new/main/Gamedata/scripts/common/common_charscreen.lgc"
+    },
+    {
+      "path": "scripts/common/common_statebar.lgc",
+      "md5": "628996f6f2323087dc2c6ea129b43420",
+      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXRE/new/main/Gamedata/scripts/common/common_statebar.lgc"
     },
     {
       "path": "maps/compaign/Level_06.map",
