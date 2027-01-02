@@ -176,6 +176,12 @@ DestroyHjgcText();
 DestroySxtText();
 DestroyQxzText();
 
+//经验大师标记槽位查询（实现在 common_perks.lgc）
+EduMarkSlotState( int i );
+EduMarkCdMs( int perk );
+EduMarkSlotCdPct( int i );
+EduMarkMax();
+
 
 //------------------------------------------------------------------------------------------
 RealShowExpAddSprite(bool bIfNeed = false)	//чтоб?тока для survive, ?то хз, ка?подействуе?
@@ -1682,7 +1688,7 @@ EduFixTact()
 }
 
 
-//军火商人：剩余开店次数（50 点 1 次，100 点 2 次，150 点 3 次，200 点 4 次，每关重置）
+//军火商人：剩余开店次数（50 点 1 次，100 点 2 次，150 点及以上 3 次，每关重置）
 ShopFixRemaining( int hero )
 {
 	int perk = SendCommand( EXT_GETSKILL, hero, RPGHERO_PERK_ADDMONEY );
@@ -1702,9 +1708,7 @@ ShopFixRemaining( int hero )
 	//
 	//换关卡时由 ShopLevelCheck() 统一重置，区域传送不重置
 	int left = 0;
-	if( perk >= 200 )
-		left = 4;
-	else if( perk >= 150 )
+	if( perk >= 150 )
 		left = 3;
 	else if( perk >= 100 )
 		left = 2;
@@ -5143,10 +5147,11 @@ HxlqHudTextTact()
 #define JYBL_OFF_Y2           -114	//第二行
 #define JYBL_MAXGLYPH         10
 #define JYBL_MAXGLYPH3        12	//标记区块四行的字形上限
-#define JYBL_OFF_Y3           -201	//第三行（弱点标记：启用）
-#define JYBL_OFF_Y4           -172	//第四行（标记伤害）
-#define JYBL_OFF_Y5           -143	//第五行（标记时间）
-#define JYBL_OFF_Y6           -114	//第六行（标记数量）
+#define JYBL_OFF_Y3           -230	//第三行（弱点标记：启用）
+#define JYBL_OFF_Y4           -201	//第四行（标记伤害）
+#define JYBL_OFF_Y5           -172	//第五行（标记时间）
+#define JYBL_OFF_Y6           -143	//第六行（标记数量）
+#define JYBL_OFF_Y7           -114	//第七行（标记冷却）
 //新增字形帧号（jybl.vid 22~31）：22弱 23点 24标 25记 26启 27用 28时 29间 30量 31个
 #define JYBLF_WEAK            22	//弱
 #define JYBLF_DOT             23	//点
@@ -5161,6 +5166,9 @@ HxlqHudTextTact()
 #define JYBLF_HURT            32	//伤
 #define JYBLF_HARM            33	//害
 #define JYBLF_PLUS            34	//+
+#define JYBLF_COLD            35	//冷
+#define JYBLF_THEN            36	//却
+#define JYBLF_PERIOD          37	//小数点
 
 static int JybT1[JYBL_MAXGLYPH] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 static int JybT2[JYBL_MAXGLYPH] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
@@ -5168,15 +5176,80 @@ static int JybT3[JYBL_MAXGLYPH3] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 static int JybT4[JYBL_MAXGLYPH3] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 static int JybT5[JYBL_MAXGLYPH3] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 static int JybT6[JYBL_MAXGLYPH3] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int JybT7[JYBL_MAXGLYPH3] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 static int JybN3 = 0;
 static int JybN4 = 0;
 static int JybN5 = 0;
 static int JybN6 = 0;
+static int JybN7 = 0;
 static int JybY3v = 0;
 static int JybY4v = 0;
 static int JybY5v = 0;
 static int JybY6v = 0;
+static int JybY7v = 0;
 static int JybMarkSeen = -1;
+#define JYB_MK_FIRST          38	//标记图标起始帧（jybl.vid 第 38 帧起：38最亮 39 40 41最暗）
+#define JYB_MK_SCALE          800
+#define JYB_MK_COUNT          8		//最多 8 个
+#define JYB_MK_COLS           8		//每行 4 个
+#define JYB_MK_DX             26		//水平间距
+#define JYB_MK_DY             28		//行间距
+#define JYB_MK_ROW1           -121		//第一行（标记冷却行下方）
+static int JybMk[ JYB_MK_COUNT ] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+static int JybMkFr[ JYB_MK_COUNT ] = { -1, -1, -1, -1, -1, -1, -1, -1 };	//各槽位当前帧
+
+DestroyJybMarkIcons()
+{
+	int i;
+	for( i = 0; i < JYB_MK_COUNT; i++ )
+	{
+		if( JybMk[ i ] )
+		{
+			Destroy( JybMk[ i ] );
+			JybMk[ i ] = 0;
+		}
+	}
+}
+
+//标记图标行：可用=最亮帧(0)，已标记=最暗帧(3)，冷却中按进度 3->0 逐渐变亮
+JybMarkIconTact( int markOn, int ay )
+{
+	int i;
+	int st;
+	int fr;
+	int p;
+	int x;
+	int y;
+	int dir;
+	DestroyJybMarkIcons();	//每帧全量重建，避免句柄缓存问题
+	for( i = 0; i < JYB_MK_COUNT; i++ )
+	{
+		st = 0;
+		if( markOn )
+			st = EduMarkSlotState( i );
+		if( st == 0 )
+		{
+			if( JybMk[ i ] )
+			{
+				Destroy( JybMk[ i ] );
+				JybMk[ i ] = 0;
+			}
+		}
+		else
+		{
+			fr = 0;	//空闲：高亮
+			if( st == 2 || st == 3 )
+				fr = 4;	//占用中或冷却中：灰色帧（38+4=42）
+			x = JYBL_X + JYBL_GLYPH_HALF + ( i % JYB_MK_COLS ) * JYB_MK_DX;	//与首字中心重合，保证左沿齐平	//-10：实测校准，使图标墨迹左沿与文字对齐	//-23：使图标墨迹左沿与首字墨迹左沿对齐	//-28：画布左侧留白，使图标左沿与文字左沿齐平
+			y = ay + JYB_MK_ROW1 + ( i / JYB_MK_COLS ) * JYB_MK_DY;
+			dir = SendCommand( EXT_GETABSDIR, JYBL_VID, JYB_MK_FIRST + fr );
+			JybMk[ i ] = CreateSprite( JYBL_VID, x, y + AIM_DIGIT_Z, AIM_DIGIT_Z, dir );
+			if( JybMk[ i ] )
+				Action( JybMk[ i ], ACT_SET_SCALE, JYB_MK_SCALE, JYB_MK_SCALE, 1000 );
+		}
+	}
+}
+
 static int JybN1 = 0;
 static int JybN2 = 0;
 static int JybX = 0;
@@ -5206,6 +5279,7 @@ ResetJybHandles()
 		JybT4[i] = 0;
 		JybT5[i] = 0;
 		JybT6[i] = 0;
+		JybT7[i] = 0;
 	}
 	JybN1 = 0;
 	JybN2 = 0;
@@ -5213,6 +5287,7 @@ ResetJybHandles()
 	JybN4 = 0;
 	JybN5 = 0;
 	JybN6 = 0;
+	JybN7 = 0;
 }
 
 DestroyJybText()
@@ -5229,6 +5304,7 @@ DestroyJybText()
 		if( JybT4[i] ) { Destroy( JybT4[i] ); JybT4[i] = 0; }
 		if( JybT5[i] ) { Destroy( JybT5[i] ); JybT5[i] = 0; }
 		if( JybT6[i] ) { Destroy( JybT6[i] ); JybT6[i] = 0; }
+		if( JybT7[i] ) { Destroy( JybT7[i] ); JybT7[i] = 0; }
 	}
 	JybN1 = 0;
 	JybN2 = 0;
@@ -5261,8 +5337,10 @@ JybPut( int iLine, int iFrame, int iAdv )
 		y = JybY4v;
 	else if( iLine == 4 )
 		y = JybY5v;
-	else
+	else if( iLine == 5 )
 		y = JybY6v;
+	else
+		y = JybY7v;
 	int spr = CreateJybGlyph( iFrame, JybX, y );
 	if( iLine == 0 )
 	{
@@ -5284,9 +5362,13 @@ JybPut( int iLine, int iFrame, int iAdv )
 	{
 		if( JybN5 < JYBL_MAXGLYPH3 ) { JybT5[JybN5] = spr; JybN5++; }
 	}
-	else
+	else if( iLine == 5 )
 	{
 		if( JybN6 < JYBL_MAXGLYPH3 ) { JybT6[JybN6] = spr; JybN6++; }
+	}
+	else
+	{
+		if( JybN7 < JYBL_MAXGLYPH3 ) { JybT7[JybN7] = spr; JybN7++; }
 	}
 	JybX += iAdv;
 }
@@ -5355,38 +5437,51 @@ JybHudTextTact()
 	int markSec = 0;
 	int markCnt = 0;
 	int markPct = 0;
+	int cdT = 10;	//标记冷却，单位 0.1 秒
 	if( perk >= 50 )
 	{
 		markOn = 1;
-		markSec = 2 + perk / 50;	//50 点 3 秒，200 点 6 秒
-		markCnt = perk * 3 / 50;	//50 点 3 个，200 点 12 个
-		markPct = perk / 10;		//50 点 +5%，200 点 +20%
+		markSec = 5;			//标记持续时间固定 5 秒
+		cdT = ( EduMarkCdMs( perk ) + 99 ) / 100;	//标记冷却，单位 0.1 秒（向上取整，保证只有满 200 点才显示 2.0 秒）
+		if( cdT < 1 )
+			cdT = 1;
+		markCnt = perk * 4 / 100;	//50 点 2 个，200 点 8 个
+		markPct = 20;			//固定 +20%
 	}
 	//锚点：武器面板精灵（与技能 HUD 相同）
 	int ay = GetTalentHudAnchorY();
 	//技能/状态 HUD 未显示时，整块下移两行填补空白
 	if( !giJntsHudShown )
 		ay = ay + 58;
-	int markKey = markOn * 10000 + markSec * 100 + markCnt;
+	//槽位状态签名：任一槽位状态变化都会触发整块重建，图标随之重画
+	int mkSig = 0;
+	int si = 0;
+	for( si = 0; si < JYB_MK_COUNT; si++ )
+		mkSig = mkSig * 4 + EduMarkSlotState( si );
+	int markKey = mkSig * 100000 + markOn * 10000 + markSec * 100 + markCnt * 10 + cdT;
 	if( ( JybT1[0] || JybT2[0] || JybT3[0] ) && JybHeroSeen == hero && JybPerkSeen == perk
 		&& JybMultSeen == mult && JybAddSeen == addPts && JybAnchorY == ay
 		&& JybMarkSeen == markKey )
 		return;
 	DestroyJybText();
+	JybMarkIconTact( markOn, ay );	//标记图标：与文字同一套重建节奏
 	//有弱点标记四行时整块上移，保证“点数追加”下面能排下四行
 	int line1Y = JYBL_OFF_Y1;
 	int line2Y = JYBL_OFF_Y2;
+	int mkShift = 0;	//有标记图标行时文字整体上移，给图标腾位置
 	if( markOn )
 	{
-		line1Y = -259;
-		line2Y = -230;
+		line1Y = -328;
+		line2Y = -299;
+		mkShift = -40;
 	}
 	JybY1v = ay + line1Y;
 	JybY2v = ay + line2Y;
-	JybY3v = ay + JYBL_OFF_Y3;
-	JybY4v = ay + JYBL_OFF_Y4;
-	JybY5v = ay + JYBL_OFF_Y5;
-	JybY6v = ay + JYBL_OFF_Y6;
+	JybY3v = ay + JYBL_OFF_Y3 + mkShift;
+	JybY4v = ay + JYBL_OFF_Y4 + mkShift;
+	JybY5v = ay + JYBL_OFF_Y5 + mkShift;
+	JybY6v = ay + JYBL_OFF_Y6 + mkShift;
+	JybY7v = ay + JYBL_OFF_Y7 + mkShift;
 	//第一行：经验倍率：<3位>%
 	JybX = JYBL_X + JYBL_GLYPH_HALF;
 	JybPut( 0, 0, 34 );	//经
@@ -5399,10 +5494,10 @@ JybHudTextTact()
 	JybPut( 0, 21, 0 );	//%
 	//第二行：点数追加：<1位>点
 	JybX = JYBL_X + JYBL_GLYPH_HALF;
-	JybPut( 1, 4, 35 );	//点
+	JybPut( 1, 4, 34 );	//点
 	JybPut( 1, 5, 35 );	//数
 	JybPut( 1, 6, 35 );	//追
-	JybPut( 1, 7, 25 );	//加
+	JybPut( 1, 7, 26 );	//加
 	int wColB = JybDigitW[ addPts ];
 	JybPut( 1, 8, ( 12 + wColB ) / 2 + 3 );	//：
 	JybPutNumber( 1, addPts, 1, 32 );
@@ -5411,50 +5506,68 @@ JybHudTextTact()
 	{
 		//第三行：弱点标记：启用
 		JybX = JYBL_X + JYBL_GLYPH_HALF;
-		JybPut( 2, JYBLF_WEAK, 32 );	//弱
-		JybPut( 2, JYBLF_DOT, 33 );		//点
-		JybPut( 2, JYBLF_MARK, 33 );	//标
-		JybPut( 2, JYBLF_SIGN, 32 );	//记
-		JybPut( 2, 8, 28 );			//：
+		JybPut( 2, JYBLF_WEAK, 34 );	//弱
+		JybPut( 2, JYBLF_DOT, 35 );		//点
+		JybPut( 2, JYBLF_MARK, 35 );	//标
+		JybPut( 2, JYBLF_SIGN, 26 );	//记
+		JybPut( 2, 8, 24 );			//：
 		JybPut( 2, JYBLF_ON, 35 );		//启
 		JybPut( 2, JYBLF_USE, 0 );		//用
 		//第四行：标记伤害：+<n>%
 		JybX = JYBL_X + JYBL_GLYPH_HALF;
-		JybPut( 3, JYBLF_MARK, 33 );	//标
-		JybPut( 3, JYBLF_SIGN, 33 );	//记
-		JybPut( 3, JYBLF_HURT, 33 );	//伤
-		JybPut( 3, JYBLF_HARM, 31 );	//害
+		JybPut( 3, JYBLF_MARK, 34 );	//标
+		JybPut( 3, JYBLF_SIGN, 35 );	//记
+		JybPut( 3, JYBLF_HURT, 35 );	//伤
+		JybPut( 3, JYBLF_HARM, 26 );	//害
 		int pctDigits = 1;
 		if( markPct >= 10 )
 			pctDigits = 2;
 		int wColE = JybDigitW[ ( markPct / 10 ) % 10 ];
 		JybPut( 3, 8, ( 12 + wColE ) / 2 + 3 );	//：
-		JybPut( 3, JYBLF_PLUS, 30 );	//+
+		JybPut( 3, JYBLF_PLUS, 26 );	//+
 		JybPutNumber( 3, markPct, pctDigits, 22 );
 		JybPut( 3, 21, 0 );			//%
 		//第五行：标记时间：<n>S
 		JybX = JYBL_X + JYBL_GLYPH_HALF;
-		JybPut( 4, JYBLF_MARK, 33 );	//标
-		JybPut( 4, JYBLF_SIGN, 33 );	//记
-		JybPut( 4, JYBLF_TIME, 33 );	//时
-		JybPut( 4, JYBLF_BETWEEN, 31 );	//间
+		JybPut( 4, JYBLF_MARK, 34 );	//标
+		JybPut( 4, JYBLF_SIGN, 35 );	//记
+		JybPut( 4, JYBLF_TIME, 35 );	//时
+		JybPut( 4, JYBLF_BETWEEN, 26 );	//间
 		int wColC = JybDigitW[ markSec % 10 ];
 		JybPut( 4, 8, ( 12 + wColC ) / 2 + 3 );	//：
 		JybPutNumber( 4, markSec, 1, 22 );
 		JybPut( 4, 19, 0 );			//S
 		//第六行：标记数量：<n>个
 		JybX = JYBL_X + JYBL_GLYPH_HALF;
-		JybPut( 5, JYBLF_MARK, 33 );	//标
-		JybPut( 5, JYBLF_SIGN, 33 );	//记
-		JybPut( 5, 5, 33 );			//数
-		JybPut( 5, JYBLF_AMOUNT, 31 );	//量
+		JybPut( 5, JYBLF_MARK, 34 );	//标
+		JybPut( 5, JYBLF_SIGN, 35 );	//记
+		JybPut( 5, 5, 35 );			//数
+		JybPut( 5, JYBLF_AMOUNT, 26 );	//量
 		int cntDigits = 1;
 		if( markCnt >= 10 )
 			cntDigits = 2;
 		int wColD = JybDigitW[ ( markCnt / 10 ) % 10 ];
 		JybPut( 5, 8, ( 12 + wColD ) / 2 + 3 );	//：
-		JybPutNumber( 5, markCnt, cntDigits, 22 );
+		JybPutNumber( 5, markCnt, cntDigits, 32 );
 		JybPut( 5, JYBLF_PIECE, 0 );	//个
+		//第七行：标记冷却：<n>S
+		JybX = JYBL_X + JYBL_GLYPH_HALF;
+		JybPut( 6, JYBLF_MARK, 34 );	//标
+		JybPut( 6, JYBLF_SIGN, 35 );	//记
+		JybPut( 6, JYBLF_COLD, 35 );	//冷
+		JybPut( 6, JYBLF_THEN, 26 );	//却
+		int cdInt = cdT / 10;		//整数秒
+		int cdIntDigits = 1;
+		if( cdInt >= 10 )
+			cdIntDigits = 2;
+		int wColF = JybDigitW[ cdInt % 10 ];
+		if( cdIntDigits == 2 )
+			wColF = JybDigitW[ ( cdInt / 10 ) % 10 ];
+		JybPut( 6, 8, ( 12 + wColF ) / 2 + 3 );	//：
+		JybPutNumber( 6, cdInt, cdIntDigits, 6 );	//整数位，后面接小数点（墨迹宽 6）
+		JybPut( 6, JYBLF_PERIOD, ( 6 + JybDigitW[ cdT % 10 ] ) / 2 + 3 );	//小数点
+		JybPutNumber( 6, cdT % 10, 1, 22 );	//小数位
+		JybPut( 6, 19, 0 );	//S
 	}
 	JybMarkSeen = markKey;
 	JybHeroSeen = hero;

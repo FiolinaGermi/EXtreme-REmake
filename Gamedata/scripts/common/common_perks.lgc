@@ -10,6 +10,7 @@ static int StartBlinkTime = 0;   //Ð²Ñ€ÐµÐ¼Ñ Ð½Ð°Ñ‡Ð°Ð»Ð
 BlinkSecretObjects();
 BlinkTact();
 EduMarkTact( int nArmy );
+EduMarkIconZ( int unit );
 
 
 //---------------------------------------------------------------------------
@@ -928,13 +929,15 @@ PerksTact( int nArmy )
 //命中敌人后给它打标记，被标记的目标额外承受伤害，数值随经验大师点数提升
 //50 点：3 秒 / +5% / 5 个；100 点：4 秒 / +10% / 10 个
 //150 点：5 秒 / +15% / 15 个；200 点：6 秒 / +20% / 20 个
-#define EDU_MARK_SLOTS			12		//标记槽位容量（200 点上限）
+#define EDU_MARK_SLOTS			12		//标记槽位容量（数组按 12 初始化，容量大于上限即可）
 #define EDU_MARK_SCAN_MS		100		//扫描间隔
 #define EDU_MARK_RADIUS			3000	//扫描半径
 #define EDU_MARK_AIM_RADIUS		150		//准心标记半径
-#define EDU_MARK_TINT_R			60		//标记颜色偏移：紫色
-#define EDU_MARK_TINT_G			-170
-#define EDU_MARK_TINT_B			140
+//标记图标：6 帧破盾动画（vid 472），挂在目标身上，替代原来的整体紫色染色
+#define EDU_MARK_ICON_VID		472
+#define EDU_MARK_ICON_Z			65		//图标相对单位的高度偏移
+#define EDU_VID_SIZE_Z			241		//精灵 Z 半高（core/export.lgc 的 VID_SIZE_Z，本文件未包含故本地定义）
+#define EDU_MARK_ICON_SCALE		900		//40x40 字形缩放到 36x36
 
 static int giEduMarkMax = 0;	//当前生效的标记个数（随经验大师点数）
 static int giEduMarkDur = 0;	//当前标记持续毫秒
@@ -947,10 +950,13 @@ static int giEduMarkGr[ EDU_MARK_SLOTS ] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 
 static int giEduMarkGg[ EDU_MARK_SLOTS ] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 static int giEduMarkGb[ EDU_MARK_SLOTS ] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 static int giEduMarkTinted[ EDU_MARK_SLOTS ] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int giEduMarkSpr[ EDU_MARK_SLOTS ] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };	//标记图标精灵
 static int giEduMarkPrev[ MAX_PLAYER ] = { 0, 0, 0, 0, 0, 0, 0, 0 };
 static int giEduMarkX[ EDU_MARK_SLOTS ] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };	//最后一次在活时的位置（用于还原尸体颜色）
 static int giEduMarkY[ EDU_MARK_SLOTS ] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 static int giEduMarkZ[ EDU_MARK_SLOTS ] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int giEduMarkCd[ EDU_MARK_SLOTS ] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };	//该槽位冷却结束时刻
+static int giEduMarkCdMs = 0;	//当前冷却时长（随点数）
 
 EduMarkClear( int slot );
 
@@ -968,38 +974,52 @@ EduMarkFind( int unit )
 EduMarkAlloc( int now )
 {
 	int i;
-	int best = -1;
-	int bestTime = 0;
+	int cooling;
 	for( i = 0; i < giEduMarkMax; i++ )
 	{
-		if( giEduMarkUnit[ i ] == 0 )
+		cooling = 0;
+		if( giEduMarkCd[ i ] > 0 && now < giEduMarkCd[ i ] )
+			cooling = 1;	//冷却中的槽位不可用
+		if( cooling == 0 && giEduMarkUnit[ i ] == 0 )
 			return i;
 	}
-	//没有空位：优先回收已失效的标记，否则回收最旧的
+	//已满：只收回“自然过期”的标记（自然过期不计冷却），没有空位就不再标记新目标
 	for( i = 0; i < giEduMarkMax; i++ )
 	{
-		if( giEduMarkTime[ i ] > 0 && now - giEduMarkTime[ i ] > giEduMarkDur )
+		cooling = 0;
+		if( giEduMarkCd[ i ] > 0 && now < giEduMarkCd[ i ] )
+			cooling = 1;
+		if( cooling == 0 && giEduMarkTime[ i ] > 0 && now - giEduMarkTime[ i ] > giEduMarkDur )
 		{
-			//回收前先还原该单位的颜色，避免旧紫色残留
 			EduMarkClear( i );
 			return i;
 		}
 	}
-	for( i = 0; i < giEduMarkMax; i++ )
-	{
-		if( best < 0 || giEduMarkTime[ i ] < bestTime )
-		{
-			best = i;
-			bestTime = giEduMarkTime[ i ];
-		}
-	}
-	if( best >= 0 )
-		EduMarkClear( best );	//回收最旧槽位前先还原颜色
-	return best;
+	return -1;	//满员且都在有效期/冷却中：本次不标记
+}
+
+//标记图标高度：按该单位精灵的 Z 尺寸算，不同体型各自不同
+EduMarkIconZ( int unit )
+{
+	int h = GetVidData( GetVid( unit ), EDU_VID_SIZE_Z );
+	//图标自身有 40px 高，直接放在半高处会整体偏上；
+	//扣掉一个底距，同时让体型越大抬得越高（小体压制、大体上提）
+	int z = h * 6 / 5 - 25;
+	if( z < 8 )
+		z = 8;
+	if( z > 200 )
+		z = 200;
+	return z;
 }
 
 EduMarkClear( int slot )
 {
+	//销毁标记图标
+	if( giEduMarkSpr[ slot ] )
+	{
+		Destroy( giEduMarkSpr[ slot ] );
+		giEduMarkSpr[ slot ] = 0;
+	}
 	//还原被标记单位的颜色
 	if( giEduMarkUnit[ slot ] && giEduMarkTinted[ slot ] )
 		Action( giEduMarkUnit[ slot ], ACT_SET_GAMMA, GammaEncodeToDword( giEduMarkGr[ slot ], giEduMarkGg[ slot ], giEduMarkGb[ slot ] ) );
@@ -1017,6 +1037,60 @@ EduMarkClearAll()
 		EduMarkClear( i );
 }
 
+//HUD 用：槽位状态 0=未启用 1=可用 2=已标记 3=冷却中
+EduMarkMax()
+{
+	return giEduMarkMax;
+}
+
+//标记冷却时长（毫秒）：50 点 8 秒，100 点 6 秒，150 点 4 秒，200 点 2 秒，区间内线性
+EduMarkCdMs( int perk )
+{
+	int ms;
+	if( perk <= 50 )
+		ms = 8000;
+	else if( perk <= 100 )
+		ms = 8000 - ( perk - 50 ) * 40;	//8 秒 -> 6 秒
+	else if( perk <= 150 )
+		ms = 6000 - ( perk - 100 ) * 40;	//6 秒 -> 4 秒
+	else if( perk <= 200 )
+		ms = 4000 - ( perk - 150 ) * 40;	//4 秒 -> 2 秒
+	else
+		ms = 2000;
+	if( ms < 2000 )
+		ms = 2000;
+	return ms;
+}
+
+EduMarkSlotState( int i )
+{
+	if( i < 0 || i >= giEduMarkMax )
+		return 0;
+	int now = GetTime();
+	if( giEduMarkCd[ i ] > 0 && now < giEduMarkCd[ i ] )
+		return 3;
+	if( giEduMarkUnit[ i ] && giEduMarkTime[ i ] > 0 && now - giEduMarkTime[ i ] <= giEduMarkDur )
+		return 2;	//仍在标记有效期内才算占用
+	return 1;
+}
+
+//HUD 用：冷却进度 0..100（100 = 已结束）
+EduMarkSlotCdPct( int i )
+{
+	if( i < 0 || i >= EDU_MARK_SLOTS || giEduMarkCd[ i ] <= 0 || giEduMarkCdMs <= 0 )
+		return 100;
+	int left = giEduMarkCd[ i ] - GetTime();
+	if( left <= 0 )
+		return 100;
+	int p = 100 - left * 100 / giEduMarkCdMs;
+	if( p < 0 )
+		p = 0;
+	if( p > 100 )
+		p = 100;
+	return p;
+}
+
+
 //敌人死亡瞬间被 monsters.lgc 调用：
 //尸体继承的是死亡瞬间的颜色，所以必须在这一帧就把染色改回去。
 EduMarkOnDeath( int unit )
@@ -1031,8 +1105,9 @@ EduMarkOnDeath( int unit )
 			if( giEduMarkTinted[ i ] )
 			{
 				Action( unit, ACT_SET_GAMMA, GammaEncodeToDword( giEduMarkGr[ i ], giEduMarkGg[ i ], giEduMarkGb[ i ] ) );
-				Log( "EduMarkDeath unit=" + itoa( unit ) );
 			}
+			if( giEduMarkCdMs > 0 )
+				giEduMarkCd[ i ] = GetTime() + giEduMarkCdMs;	//击杀标记目标后该槽位进入冷却
 			EduMarkClear( i );
 		}
 	}
@@ -1065,7 +1140,6 @@ EduMarkOnHit( int iUnit, int iBeatingUnit, int iDamage )
 				if( nhp < 1 )
 					nhp = 1;	//不直接打成 0，交给正常死亡流程
 				Action( iUnit, ACT_SET_HP, nhp );
-				Log( "EduMark unit=" + itoa( iUnit ) + " dmg=" + itoa( iDamage ) + " bonus=" + itoa( bonus ) );
 			}
 		}
 	}
@@ -1077,8 +1151,6 @@ EduMarkOnHit( int iUnit, int iBeatingUnit, int iDamage )
 		giEduMarkUnit[ slot ] = iUnit;
 		giEduMarkTinted[ slot ] = 0;
 	}
-	if( giEduMarkTime[ slot ] == 0 )
-		Log( "EduMarkSet unit=" + itoa( iUnit ) + " beater=" + itoa( iBeatingUnit ) + " vid=" + itoa( GetVid( iBeatingUnit ) ) + " army=" + itoa( atkArmy ) );
 	giEduMarkTime[ slot ] = now;
 	giEduMarkHp[ slot ] = hp;
 }
@@ -1089,13 +1161,14 @@ EduMarkTact( int nArmy )
 		return;
 	//只有选了经验大师才生效；数值随点数变化
 	int perk = SendCommand( EXT_GETSKILL, heroId, RPGHERO_PERK_EDUCATION );
-	giEduMarkMax = perk * 3 / 50;	//50 点 3 个，100 点 6 个，150 点 9 个，200 点 12 个
+	giEduMarkMax = perk * 4 / 100;	//50 点 2 个，100 点 4 个，150 点 6 个，200 点 8 个
 	if( perk < 50 )
 		giEduMarkMax = 0;	//不满 50 点不启用学识印记（与左下角 HUD 的显示条件一致）
 	if( giEduMarkMax > EDU_MARK_SLOTS )
 		giEduMarkMax = EDU_MARK_SLOTS;
-	giEduMarkDur = 2000 + perk * 20;	//50 点 3 秒，100 点 4 秒，150 点 5 秒，200 点 6 秒
-	giEduMarkPct = perk / 10;		//50 点 +5%，100 点 +10%，150 点 +15%，200 点 +20%
+	giEduMarkDur = 5000;			//固定 5 秒，不随天赋点数变化
+	giEduMarkCdMs = EduMarkCdMs( perk );	//50/8秒 100/6秒 150/4秒 200/2秒
+	giEduMarkPct = 20;			//固定 +20%，不随点数变化
 	if( giEduMarkMax <= 0 )
 	{
 		EduMarkClearAll();	//点数不足 50：清掉已有标记并还原颜色
@@ -1124,26 +1197,29 @@ EduMarkTact( int nArmy )
 			int bMarked = ( giEduMarkTime[ i ] > 0 && now - giEduMarkTime[ i ] <= giEduMarkDur );
 			if( bMarked )
 			{
-				if( !giEduMarkTinted[ i ] )
+				//target has no icon yet -> create one (6th arg = unit, engine links it)
+				if( !giEduMarkSpr[ i ] )
 				{
-					giEduMarkGr[ i ] = Action( giEduMarkUnit[ i ], ACT_GET_GAMMA, 1 );
-					giEduMarkGg[ i ] = Action( giEduMarkUnit[ i ], ACT_GET_GAMMA, 2 );
-					giEduMarkGb[ i ] = Action( giEduMarkUnit[ i ], ACT_GET_GAMMA, 3 );
-					Log( "EduMarkTint unit=" + itoa( giEduMarkUnit[ i ] ) + " g=" + itoa( giEduMarkGr[ i ] ) + "," + itoa( giEduMarkGg[ i ] ) + "," + itoa( giEduMarkGb[ i ] ) );
-					giEduMarkTinted[ i ] = 1;
+					int spr = CreateSprite( EDU_MARK_ICON_VID,
+						GetX( giEduMarkUnit[ i ] ), GetY( giEduMarkUnit[ i ] ),
+						GetZ( giEduMarkUnit[ i ] ) + EduMarkIconZ( giEduMarkUnit[ i ] ), 0, giEduMarkUnit[ i ] );
+					if( spr )
+					{
+						Action( spr, ACT_SET_SCALE, EDU_MARK_ICON_SCALE, EDU_MARK_ICON_SCALE, 1000 );
+						Action( spr, ACT_SET_GAMMA, GammaEncodeToDword( 40, 40, 40 ) );	//scene lighting -> brighten
+						giEduMarkSpr[ i ] = spr;
+					}
 				}
-				//每次扫描都重新写入紫色，防止引擎/其它脚本把染色覆盖掉导致“标记了却不紫”
-				Action( giEduMarkUnit[ i ], ACT_SET_GAMMA, GammaEncodeToDword( giEduMarkGr[ i ] + EDU_MARK_TINT_R, giEduMarkGg[ i ] + EDU_MARK_TINT_G, giEduMarkGb[ i ] + EDU_MARK_TINT_B ) );
+				//each frame: sync icon to unit position (do not rely on sprite link)
+				if( giEduMarkSpr[ i ] )
+					Action( giEduMarkSpr[ i ], ACT_CHANGE_COOR, GetX( giEduMarkUnit[ i ] ), GetY( giEduMarkUnit[ i ] ), GetZ( giEduMarkUnit[ i ] ) + EduMarkIconZ( giEduMarkUnit[ i ] ) );
 			}
 			else
-			if( !bMarked && ( giEduMarkTinted[ i ] || giEduMarkTime[ i ] > 0 ) )
+			if( !bMarked && giEduMarkTime[ i ] > 0 )
 			{
-				//到期：无论染色标记是否置位都还原一次原色，并清掉标记时间
-				//（避免引擎复位后残留紫色，也避免同一槽位被回收后带着旧紫色）
-				Action( giEduMarkUnit[ i ], ACT_SET_GAMMA, GammaEncodeToDword( giEduMarkGr[ i ], giEduMarkGg[ i ], giEduMarkGb[ i ] ) );
-				giEduMarkTinted[ i ] = 0;
-				giEduMarkTime[ i ] = 0;
-				Log( "EduMarkUnmark unit=" + itoa( giEduMarkUnit[ i ] ) );
+				//自然过期：直接释放槽位（不计冷却）
+				//原来只清 giEduMarkTime、不清 giEduMarkUnit，槽位会被“活着但已过期”的单位永久占住
+				EduMarkClear( i );
 			}
 			}
 		}
