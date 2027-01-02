@@ -1,5 +1,5 @@
 {
-  "version": "2027.01.02.1540",
+  "version": "2027.01.02.1541",
   "base": "Gamedata",
   "files": [
     {
@@ -34,7 +34,7 @@
     },
     {
       "path": "scripts/common/common_statebar.lgc",
-      "md5": "628996f6f2323087dc2c6ea129b43420",
+      "md5": "9d0f6653a468205a46b514c552930c9f",
       "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXRE/new/main/Gamedata/scripts/common/common_statebar.lgc"
     },
     {
@@ -49,7 +49,7 @@
     },
     {
       "path": "scripts/common/common_perks.lgc",
-      "md5": "d4204f21005c4b84efcbb7bda09db281",
+      "md5": "267a2e3300a8f80fcb4b64ebceb87e79",
       "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXRE/new/main/Gamedata/scripts/common/common_perks.lgc"
     },
     {
