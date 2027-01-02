@@ -14,8 +14,13 @@
     },
     {
       "path": "text/Skils.txt",
-      "md5": "fc39b03ddf4e97e8a3821c1a2b588bb7",
+      "md5": "3e2d491a7ef125966c8b6d4109302013",
       "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXRE/new/main/Gamedata/text/Skils.txt"
+    },
+    {
+      "path": "text/Weapon.txt",
+      "md5": "e3987908321d2c0b8ab9177ae29a5cd9",
+      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXRE/new/main/Gamedata/text/Weapon.txt"
     },
     {
       "path": "men/perk.men",
